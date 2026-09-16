@@ -6,6 +6,7 @@ module.exports = {
     "./Vimari Extension/js/injected.js",
     "./Vimari Extension/js/link-hints.js",
     "./Vimari Extension/js/help.js",
-    "./Vimari Extension/js/find.js"
+    "./Vimari Extension/js/find.js",
+    "./Vimari Extension/js/tab-search.js"
   ]
 };

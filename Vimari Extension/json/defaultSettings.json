@@ -4,6 +4,7 @@
   "detectByCursorStyle": false,
   "scrollSize": 150,
   "openTabUrl": "https://duckduckgo.com/",
+  "searchEngineUrl": "https://duckduckgo.com/?q=",
   "modifier": "",
   "smoothScroll": true,
   "scrollDuration": 25,
@@ -35,6 +36,8 @@
       "findNext": "n",
       "findPrevious": "shift+n",
       "goToPreviousPage": "[ [",
-      "goToNextPage": "] ]"
+      "goToNextPage": "] ]",
+      "tabSearch": "shift+t",
+      "openUrlPrompt": "shift+o"
   }
 }

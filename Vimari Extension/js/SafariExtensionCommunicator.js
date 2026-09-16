@@ -31,6 +31,12 @@ var SafariExtensionCommunicator = (function (msgHandler) {
     publicAPI.reportExcluded = function (excluded) {
         sendMessage("excludedState", { excluded: excluded })
     }
+    publicAPI.requestTabList = function() {
+        sendMessage("requestTabList")
+    }
+    publicAPI.requestActivateTab = function(index) {
+        safari.extension.dispatchMessage("activateTab", { index: index })
+    }
 
     // Return only the public methods.
     return publicAPI;

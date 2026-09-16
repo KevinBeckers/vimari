@@ -111,7 +111,13 @@ var actionMap = {
 		function() { followPageLink(previousPage); },
 
 	'goToNextPage':
-		function() { followPageLink(nextPage); }
+		function() { followPageLink(nextPage); },
+
+	'tabSearch':
+		function() { activateTabSearchMode(); },
+
+	'openUrlPrompt':
+		function() { activateOpenUrlPromptMode(); }
 };
 
 // How paginated sites mark their links, best match first.
@@ -461,6 +467,8 @@ function messageHandler(event){
         reportMode();
     } else if (event.name == "menuOpenedEvent" && !inIframe()) {
         extensionCommunicator.reportExcluded(isExcludedUrl(settings.excludedUrls || "", document.URL));
+    } else if (event.name == "tabListResult") {
+        onTabListResult(event.message.tabs);
     }
 }
 

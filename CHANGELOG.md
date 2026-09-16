@@ -16,6 +16,8 @@ Changelog
 * Show a gray, struck through toolbar icon where Vimari is turned off or does not run, and show in the menu when `excludedUrls` is the reason
 * Show an orange toolbar icon in insert mode and while typing in a field
 * Show link hints on small and heavily rounded elements ([#300](https://github.com/televator-apps/vimari/issues/300))
+* Add tab search on <kbd>shift+t</kbd> (`T`): search and jump to any open tab in the current window.
+* Add a simplified quick-open prompt on <kbd>shift+o</kbd> (`O`): type a URL or search query to open it in a new tab. Note this does not include history/bookmark suggestions like Vimium's, since Safari's extension API doesn't expose that data.
 
 ### 2.1.1
 
