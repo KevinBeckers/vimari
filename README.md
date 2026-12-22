@@ -3,68 +3,57 @@
 ## Vimari
 _Keyboard Shortcuts extension for Safari_
 
-[![Download on the Mac App Store](assets/Download_on_the_Mac_App_Store_Badge_US.svg)](https://apps.apple.com/us/app/vimari/id1480933944?ls=1&mt=12)
-
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/televator-apps/vimari)
-![GitHub release (latest by date including pre-releases)](https://img.shields.io/github/v/release/televator-apps/vimari?include_prereleases&label=pre%20release)
-
 Vimari is a Safari extension that provides vim style keyboard based navigation.
 This lets you control Safari from your keyboard instead of having to use your mouse to open links, scroll, etc.
-The code is heavily based on [vimium](https://github.com/philc/vimium), a
-Chrome extension that provides much more extensive features.
 
-Vimari attempts to provide a lightweight port of vimium to Safari, taking the
-best components of vimium and adapting them to Safari.
+**This is a maintained fork of [televator-apps/vimari](https://github.com/televator-apps/vimari)**, which
+has had no changes since April 2021. Vimari was created by Guy Halford-Thompson and developed by
+[many contributors](https://github.com/televator-apps/vimari/graphs/contributors). Its code is heavily based
+on [Vimium](https://github.com/philc/vimium), an extension for Chrome and Firefox with much more extensive features.
 
 <img src="assets/screenshot.png"></img>
 
-## Releases
+## What this fork changes
 
-### Safari 12 and above
+**New**
+- A toolbar menu to turn Vimari on or off, everywhere or for the current site, without reloading pages
+- A toolbar icon that shows the mode: orange while typing goes to the website, gray and struck through where Vimari is off
+- <kbd>?</kbd> lists all keyboard shortcuts, with your own bindings
+- <kbd>/</kbd> finds in the page while you type, <kbd>n</kbd> and <kbd>N</kbd> go through the matches, also on the next page
+- <kbd>T</kbd> searches your open tabs and <kbd>O</kbd> opens a URL or search query, by [Bakhtarian](https://github.com/Bakhtarian) ([#307](https://github.com/televator-apps/vimari/pull/307))
+- <kbd>y y</kbd> copies the page URL and <kbd>y f</kbd> a link URL
+- <kbd>[ [</kbd> and <kbd>] ]</kbd> go to the previous and next page of paginated sites
+- Link hints are as short as possible, instead of all as long as the longest one
 
-[![Download on the Mac App Store](assets/Download_on_the_Mac_App_Store_Badge_US.svg)](https://apps.apple.com/us/app/vimari/id1480933944?ls=1&mt=12)
+**Fixed**
+- Typing in fields of web components and rich text editors no longer triggers shortcuts
+- The <kbd>i</kbd> that enters insert mode no longer reaches the website
+- Small and rounded buttons get link hints
+- Opening a button in a new tab no longer crashes the extension
+- One action missing from the settings file no longer breaks all shortcuts
+- The project builds with current versions of Xcode, and needs macOS 12 or later
 
-### Safari 11 and below (DEPRECATED)
- - [v1.13](https://github.com/guyht/vimari/releases/tag/v1.13)
- - [v1.12](https://github.com/guyht/vimari/releases/tag/v1.12)
- - [v1.11](https://github.com/guyht/vimari/releases/tag/v1.11)
- - [v1.10](https://github.com/guyht/vimari/releases/tag/v1.10)
- - [v1.9](https://github.com/guyht/vimari/releases/tag/v1.9)
+See the [changelog](CHANGELOG.md) for the details.
 
 ## Installation
 
-### Safari 12 and above (macOS Mojave or above)
+There is no prebuilt version of this fork yet, so you need [Xcode](https://apps.apple.com/app/xcode/id497799835) to build it.
+The version in the Mac App Store and the releases of the original project do not have the changes above.
 
-#### Mac App Store
-
-1. [Download Vimari](https://apps.apple.com/us/app/vimari/id1480933944?ls=1&mt=12) for free from the Mac App Store
-2. Launch Vimari.app
-3. Click "Open in Safari Extensions Preferences", Safari's Extension Preferences should open
-4. Make sure that the checkbox for the Vimari extension is ticked
-5. Go back to Vimari.app and press the reload button to check the status of the app. If it says "Enabled" then it is ready.
-6. You may need to relaunch Safari for the extension to work
-
-#### Prebuilt binaries
-
-1. Download the [latest version](https://github.com/guyht/vimari/releases/latest) of Vimari
-2. Unzip it
-3. Move it to your `/Applications` folder
-4. Launch Vimari.app
-5. Click "Open in Safari Extensions Preferences...", Safari's Extension Preferences should open
-6. Make sure that the checkbox for the Vimari extension is ticked
-7. Go back to Vimari.app and press the reload button to check the status of the app. If it says "Enabled" then it is ready.
-8. You may need to relaunch Safari for the extension to work
-
-
-
-### Safari 11 (legacy Safari Extension method)
-
-[Download the Vimari 1.13](https://github.com/guyht/vimari/releases/tag/v1.13) and double-click
-the file.
+1. Clone this repository and open `Vimari.xcodeproj` in Xcode
+2. Select your own team under _Signing & Capabilities_, for both the Vimari and the Vimari Extension target.
+   If Xcode does not accept the bundle identifiers, replace `net.televator.Vimari` by one of your own in both
+   targets and in `Vimari/ViewController.swift`
+3. Run the project (<kbd>⌘</kbd><kbd>R</kbd>)
+4. Turn on Vimari in Safari under _Settings > Extensions_, and turn off the original version if you have it
+5. Reload the pages you had open
 
 ## Usage
 
 ### Settings
+Click the Vimari icon in the toolbar and choose _Edit Settings…_ to open the configuration file. Reload
+a page after saving to use your changes there.
+
 **Modifier** - Modifier key to hold down with your action key. If
 you leave it blank you don't need to hold down anything (default
 setting).
@@ -140,6 +129,7 @@ These bindings are the ones set by default, however you are able to change them 
     q       Previous tab
     x       Close current tab
     t       Open new tab
+    y t     Duplicate current tab
     T       Search open tabs
     O       Open a URL or search query in a new tab
 
@@ -163,4 +153,4 @@ Vimari is built as a Safari Extension, this poses some limits on what is possibl
 
 ## License
 
-Copyright (C) 2011 Guy Halford-Thompson. See [LICENSE](LICENSE) for details.
+MIT, the same as the original project. Copyright (C) 2011 Guy Halford-Thompson. See [LICENSE](LICENSE) for details.

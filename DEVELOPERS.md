@@ -6,7 +6,7 @@
 
 1. Clone the repository:
    ```bash
-   git clone git@github.com:televator-apps/vimari.git
+   git clone https://github.com/KevinBeckers/vimari.git
    ```
 2. Open `Vimari.xcodeproj` with Xcode.
 3. [Set your signing team](https://help.apple.com/xcode/mac/current/#/dev23aab79b4) for both targets (Vimari and Vimari Extension).
