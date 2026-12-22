@@ -210,27 +210,25 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
     private func sendTabList(to page: SFSafariPage) {
         self.currentWindow(from: page) { window in
             window?.getAllTabs() { tabs in
-                if tabs.isEmpty {
-                    page.dispatchMessageToScript(withName: "tabListResult", userInfo: ["tabs": []])
-                    return
-                }
-
                 let group = DispatchGroup()
                 var tabInfoByIndex = [Int: [String: Any]]()
                 let syncQueue = DispatchQueue(label: "net.televator.vimari.tabList")
 
                 for (index, tab) in tabs.enumerated() {
                     group.enter()
+                    let add = { (properties: SFSafariPageProperties?) in
+                        let info: [String: Any] = [
+                            "index": index,
+                            "title": properties?.title ?? "",
+                            "url": properties?.url?.absoluteString ?? ""
+                        ]
+                        syncQueue.sync { tabInfoByIndex[index] = info }
+                        group.leave()
+                    }
                     tab.getActivePage { activePage in
-                        activePage?.getPropertiesWithCompletionHandler { properties in
-                            let info: [String: Any] = [
-                                "index": index,
-                                "title": properties?.title ?? "",
-                                "url": properties?.url?.absoluteString ?? ""
-                            ]
-                            syncQueue.sync { tabInfoByIndex[index] = info }
-                            group.leave()
-                        }
+                        // Not every tab has a page, the list still has to be sent.
+                        guard let activePage = activePage else { return add(nil) }
+                        activePage.getPropertiesWithCompletionHandler(add)
                     }
                 }
 
@@ -267,7 +265,7 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
         do {
             var settings: [String: Any]
             if let userSettings = try? configuration.getUserSettings() {
-                settings = addingNewBindings(to: userSettings, from: try configuration.getDefaultSettings())
+                settings = addingNewSettings(to: userSettings, from: try configuration.getDefaultSettings())
             } else {
                 settings = try configuration.getDefaultSettings()
             }
@@ -278,13 +276,13 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
         }
     }
     
-    /// Settings files of existing users lack the actions added since, add those unless their key is already taken.
-    private func addingNewBindings(to settings: [String: Any], from defaults: [String: Any]) -> [String: Any] {
+    /// Settings files of existing users lack the settings and actions added since, add those unless an action's key is already taken.
+    private func addingNewSettings(to settings: [String: Any], from defaults: [String: Any]) -> [String: Any] {
+        var result = defaults.merging(settings) { _, user in user }
         guard let bindings = settings["bindings"] as? [String: Any],
-              let defaultBindings = defaults["bindings"] as? [String: Any] else { return settings }
+              let defaultBindings = defaults["bindings"] as? [String: Any] else { return result }
         let usedKeys = bindings.values.flatMap { $0 as? [String] ?? [$0 as? String ?? ""] }
         let newBindings = defaultBindings.filter { !usedKeys.contains($0.value as? String ?? "") }
-        var result = settings
         result["bindings"] = bindings.merging(newBindings) { user, _ in user }
         return result
     }

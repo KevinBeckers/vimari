@@ -26,6 +26,7 @@
 		E380F26C2331806500640549 /* ToolbarItemIconDisabled.pdf in Resources */ = {isa = PBXBuildFile; fileRef = E380F26B2331806500640549 /* ToolbarItemIconDisabled.pdf */; };
 		E380F283233183EF00640547 /* link-hints.js in Resources */ = {isa = PBXBuildFile; fileRef = E380F278233183EE00640547 /* link-hints.js */; };
 		E380F283233183EF00640548 /* help.js in Resources */ = {isa = PBXBuildFile; fileRef = E380F278233183EE00640548 /* help.js */; };
+		E380F283233183EF0064054A /* dialog.js in Resources */ = {isa = PBXBuildFile; fileRef = E380F278233183EE0064054A /* dialog.js */; };
 		E380F283233183EF00640549 /* find.js in Resources */ = {isa = PBXBuildFile; fileRef = E380F278233183EE00640549 /* find.js */; };
 		683FA659F9307977FCD4C358 /* tab-search.js in Resources */ = {isa = PBXBuildFile; fileRef = D028BBBB2638FCB66AA95FF6 /* tab-search.js */; };
 		E380F285233183EF00640547 /* injected.js in Resources */ = {isa = PBXBuildFile; fileRef = E380F27A233183EE00640547 /* injected.js */; };
@@ -85,6 +86,7 @@
 		E380F26D2331806500640547 /* Vimari_Extension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Vimari_Extension.entitlements; sourceTree = "<group>"; };
 		E380F278233183EE00640547 /* link-hints.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = "link-hints.js"; sourceTree = "<group>"; };
 		E380F278233183EE00640548 /* help.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = help.js; sourceTree = "<group>"; };
+		E380F278233183EE0064054A /* dialog.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = dialog.js; sourceTree = "<group>"; };
 		E380F278233183EE00640549 /* find.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = find.js; sourceTree = "<group>"; };
 		D028BBBB2638FCB66AA95FF6 /* tab-search.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = "tab-search.js"; sourceTree = "<group>"; };
 		E380F27A233183EE00640547 /* injected.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = injected.js; sourceTree = "<group>"; };
@@ -187,6 +189,7 @@
 			children = (
 				E380F278233183EE00640547 /* link-hints.js */,
 				E380F278233183EE00640548 /* help.js */,
+				E380F278233183EE0064054A /* dialog.js */,
 				E380F278233183EE00640549 /* find.js */,
 				D028BBBB2638FCB66AA95FF6 /* tab-search.js */,
 				E380F27A233183EE00640547 /* injected.js */,
@@ -321,6 +324,7 @@
 				E380F286233183EF00640547 /* mocks.js in Resources */,
 				E380F283233183EF00640547 /* link-hints.js in Resources */,
 				E380F283233183EF00640548 /* help.js in Resources */,
+				E380F283233183EF0064054A /* dialog.js in Resources */,
 				E380F283233183EF00640549 /* find.js in Resources */,
 				683FA659F9307977FCD4C358 /* tab-search.js in Resources */,
 				E380F288233183EF00640547 /* mousetrap.js in Resources */,

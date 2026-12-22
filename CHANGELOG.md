@@ -3,6 +3,7 @@ Changelog
 
 ### Unreleased
 
+* Search the open tabs of the window with <kbd>T</kbd>, open a URL or search query in a new tab with <kbd>O</kbd> (by [Bakhtarian](https://github.com/Bakhtarian), [#307](https://github.com/televator-apps/vimari/pull/307))
 * Require macOS 12 or later, the minimum supported by current Xcode versions
 * Fix crash when opening an element without a URL in a new tab, it is now clicked instead
 * Recognise inputs in shadow DOM and all contenteditable elements, so typing no longer triggers bindings
@@ -16,8 +17,6 @@ Changelog
 * Show a gray, struck through toolbar icon where Vimari is turned off or does not run, and show in the menu when `excludedUrls` is the reason
 * Show an orange toolbar icon in insert mode and while typing in a field
 * Show link hints on small and heavily rounded elements ([#300](https://github.com/televator-apps/vimari/issues/300))
-* Add tab search on <kbd>shift+t</kbd> (`T`): search and jump to any open tab in the current window.
-* Add a simplified quick-open prompt on <kbd>shift+o</kbd> (`O`): type a URL or search query to open it in a new tab. Note this does not include history/bookmark suggestions like Vimium's, since Safari's extension API doesn't expose that data.
 
 ### 2.1.1
 

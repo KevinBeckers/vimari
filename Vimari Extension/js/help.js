@@ -39,6 +39,8 @@ const helpColumns = [
             openTab: 'New tab',
             duplicateTab: 'Duplicate tab',
             closeTab: 'Close tab',
+            tabSearch: 'Search tabs',
+            openUrlPrompt: 'Open URL or search',
             tabForward: 'Next tab',
             tabBack: 'Previous tab',
         }],
@@ -53,12 +55,7 @@ const helpColumns = [
 ];
 
 const helpCss = `
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    dialog { width: min(860px, calc(100vw - 48px)); max-width: none; max-height: calc(100vh - 48px);
-        margin: auto; overflow: auto; background: #1c1c1e; border: 1px solid #38383a; border-radius: 12px;
-        box-shadow: 0 24px 64px rgb(0 0 0 / .5); outline: none;
-        font: 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; color: #e8e8ea; }
-    dialog::backdrop { background: rgb(0 0 0 / .55); }
+    dialog { width: min(860px, calc(100vw - 48px)); }
     header { display: flex; justify-content: space-between; align-items: center;
         padding: 16px 24px; border-bottom: 1px solid #2c2c2e; }
     h2 { font-size: 15px; font-weight: 600; }
@@ -79,25 +76,19 @@ const helpCss = `
     .wide dt { min-width: 118px; margin-right: 8px; gap: 2px; }
 `;
 
-let helpHost = null;
-
-function helpElement(tag, ...children) {
-    const element = document.createElement(tag);
-    element.append(...children);
-    return element;
-}
+let helpDialog = null;
 
 // Turns a binding such as "g g" or "shift+g" into key caps.
 function helpKeys(binding) {
     return binding.split(' ').flatMap(combo => {
         const keys = combo.split(/\+(?=.)/);
-        return keys.map(key => helpElement('kbd', keys.includes('shift') && key.length === 1 ? key.toUpperCase() : key));
+        return keys.map(key => buildElement('kbd', keys.includes('shift') && key.length === 1 ? key.toUpperCase() : key));
     });
 }
 
 function helpRow(bindings, description) {
-    const keys = bindings.flatMap((binding, i) => i ? [helpElement('i', 'or'), ...helpKeys(binding)] : helpKeys(binding));
-    return helpElement('div', helpElement('dt', ...keys), helpElement('dd', description));
+    const keys = bindings.flatMap((binding, i) => i ? [buildElement('i', 'or'), ...helpKeys(binding)] : helpKeys(binding));
+    return buildElement('div', buildElement('dt', ...keys), buildElement('dd', description));
 }
 
 function helpSection([title, actions]) {
@@ -109,41 +100,29 @@ function helpSection([title, actions]) {
         // These are not configurable.
         rows.push(helpRow(['i'], 'Insert mode'), helpRow(['esc', 'ctrl+['], 'Normal mode'));
     }
-    const section = helpElement('section', helpElement('h3', title), helpElement('dl', ...rows));
+    const section = buildElement('section', buildElement('h3', title), buildElement('dl', ...rows));
     section.className = title === 'Vimari' ? 'wide' : '';
     return rows.length ? [section] : [];
 }
 
 function toggleHelp() {
-    if (helpHost) {
-        helpHost.shadowRoot.querySelector('dialog').close();
+    if (helpDialog) {
+        helpDialog.close();
         return;
     }
 
-    const close = helpElement('button', 'Close ', ...helpKeys([].concat(getKeyCode('showHelp'))[0]));
-    const grid = helpElement('div', ...helpColumns.map(column => helpElement('div', ...column.flatMap(helpSection))));
+    const close = buildElement('button', 'Close ', ...helpKeys([].concat(getKeyCode('showHelp'))[0]));
+    const grid = buildElement('div', ...helpColumns.map(column => buildElement('div', ...column.flatMap(helpSection))));
     grid.className = 'grid';
-    const dialog = helpElement('dialog', helpElement('header', helpElement('h2', 'Vimari shortcuts'), close), grid);
+    const dialog = buildElement('dialog', buildElement('header', buildElement('h2', 'Vimari shortcuts'), close), grid);
     dialog.setAttribute('aria-label', 'Vimari shortcuts');
     // Focus the dialog itself, so no button looks selected.
     dialog.tabIndex = -1;
     dialog.autofocus = true;
     close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => {
-        helpHost.remove();
-        helpHost = null;
-    });
-
-    // The shadow root keeps the website's styles out, a constructed style sheet is not blocked by its CSP.
-    helpHost = document.createElement('div');
-    helpHost.className = 'vimariHelp';
-    const root = helpHost.attachShadow({ mode: 'open' });
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(helpCss);
-    root.adoptedStyleSheets = [sheet];
-    root.append(dialog);
-    document.body.appendChild(helpHost);
-    dialog.showModal();
+    dialog.addEventListener('close', () => { helpDialog = null; });
+    helpDialog = dialog;
+    openDialog(dialog, 'vimariHelp', helpCss);
 }
 
 // Export to make it testable

@@ -1,6 +1,5 @@
 /*
- * Implements a lightweight "omnibar" overlay used for two Vimium-inspired actions that Safari's
- * extension API can't fully replicate:
+ * Two Vimium-inspired prompts that Safari's extension API can't fully replicate:
  *
  *  - Tab search (default: shift+t) lists every open tab in the current window, filterable by
  *    title/URL, so you can jump to one without the mouse.
@@ -9,195 +8,137 @@
  *    you type in a new tab, with no suggestions.
  */
 
-var omnibarContainer = null;
-var omnibarInput = null;
-var omnibarList = null;
-var omnibarMode = null; // 'tabs' | 'openUrl'
-var omnibarModeActivated = false;
-var omnibarTabs = [];
-var omnibarFilteredTabs = [];
-var omnibarSelectedIndex = 0;
+const omnibarCss = `
+    dialog { width: min(560px, calc(100vw - 48px)); margin-top: 15vh; max-height: 70vh; overflow: hidden; }
+    dialog[open] { display: flex; flex-direction: column; }
+    input { all: unset; box-sizing: border-box; flex: none; width: 100%; padding: 14px 18px; font-size: 16px; }
+    input::placeholder { color: #8e8e93; }
+    ul { overflow: auto; list-style: none; border-top: 1px solid #2c2c2e; }
+    ul:empty { display: none; }
+    li { padding: 8px 18px; cursor: pointer; }
+    li[aria-selected="true"] { background: #0a4a8f; }
+    li * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    small { display: block; font-size: 11px; color: #a1a1a6; }
+`;
 
-function activateTabSearchMode() {
-  if (omnibarModeActivated) return;
-  openOmnibar('tabs', 'Search open tabs…');
-  renderTabList([{ title: 'Loading tabs…', url: '', index: -1 }]);
-  extensionCommunicator.requestTabList();
+// The open tab search: { dialog, input, list, tabs, matches, selected }.
+let tabSearch = null;
+
+function openPrompt(placeholder, onConfirm, ...children) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = placeholder;
+    input.setAttribute('aria-label', placeholder);
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+
+    const dialog = buildElement('dialog', input, ...children);
+    dialog.setAttribute('aria-label', placeholder);
+    input.addEventListener('keydown', event => {
+        event.stopPropagation();
+        // Enter can also confirm a word in an input method.
+        if (event.key === 'Enter' && !event.isComposing) {
+            event.preventDefault();
+            dialog.close();
+            onConfirm();
+        }
+    });
+    openDialog(dialog, 'vimariPrompt', omnibarCss);
+    input.focus();
+    return { dialog, input };
 }
 
-function activateOpenUrlPromptMode() {
-  if (omnibarModeActivated) return;
-  openOmnibar('openUrl', 'Enter a URL or search…');
+function activateTabSearchMode() {
+    const list = document.createElement('ul');
+    list.setAttribute('role', 'listbox');
+    const { dialog, input } = openPrompt('Search open tabs', activateSelectedTab, list);
+    const search = tabSearch = { dialog, input, list, tabs: [], matches: [], selected: 0 };
+
+    input.addEventListener('input', filterTabs);
+    input.addEventListener('keydown', event => {
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (step && search.matches.length) {
+            event.preventDefault();
+            search.selected = (search.selected + step + search.matches.length) % search.matches.length;
+            renderTabs();
+        }
+    });
+    extensionCommunicator.requestTabList();
 }
 
 // Called from injected.js's messageHandler when the "tabListResult" message arrives.
 function onTabListResult(tabs) {
-  if (!omnibarModeActivated || omnibarMode !== 'tabs') return;
-  omnibarTabs = tabs || [];
-  filterAndRenderTabs();
+    if (tabSearch) {
+        tabSearch.tabs = tabs;
+        filterTabs();
+    }
 }
 
-function openOmnibar(mode, placeholder) {
-  omnibarMode = mode;
-  omnibarModeActivated = true;
-  omnibarSelectedIndex = 0;
-  omnibarTabs = [];
-  omnibarFilteredTabs = [];
-
-  omnibarContainer = document.createElement('div');
-  omnibarContainer.className = 'vimiumOmnibar vimiumReset';
-
-  omnibarInput = document.createElement('input');
-  omnibarInput.className = 'vimiumOmnibarInput vimiumReset';
-  omnibarInput.setAttribute('type', 'text');
-  omnibarInput.setAttribute('placeholder', placeholder);
-  omnibarInput.setAttribute('spellcheck', 'false');
-  omnibarInput.setAttribute('autocomplete', 'off');
-
-  omnibarList = document.createElement('div');
-  omnibarList.className = 'vimiumOmnibarList vimiumReset';
-
-  omnibarContainer.appendChild(omnibarInput);
-  if (mode === 'tabs') {
-    omnibarContainer.appendChild(omnibarList);
-  }
-  document.body.appendChild(omnibarContainer);
-
-  omnibarInput.addEventListener('keydown', onOmnibarKeyDown, true);
-  omnibarInput.addEventListener('input', onOmnibarInput, true);
-  omnibarInput.focus();
+function filterTabs() {
+    const query = tabSearch.input.value.toLowerCase().trim();
+    tabSearch.matches = tabSearch.tabs.filter(({ title, url }) => `${title} ${url}`.toLowerCase().includes(query));
+    tabSearch.selected = 0;
+    renderTabs();
 }
 
-function onOmnibarInput() {
-  if (omnibarMode === 'tabs') {
-    filterAndRenderTabs();
-  }
+function renderTabs() {
+    const { list, matches, selected } = tabSearch;
+    list.replaceChildren(...matches.map((tab, i) => {
+        const item = buildElement('li', buildElement('div', tab.title || tab.url || 'Untitled tab'), buildElement('small', tab.url));
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', i === selected);
+        item.addEventListener('click', () => {
+            tabSearch.selected = i;
+            tabSearch.dialog.close();
+            activateSelectedTab();
+        });
+        return item;
+    }));
+    if (list.children[selected]) {
+        list.children[selected].scrollIntoView({ block: 'nearest' });
+    }
 }
 
-function filterAndRenderTabs() {
-  var query = omnibarInput.value.toLowerCase().trim();
-  omnibarFilteredTabs = !query ? omnibarTabs : omnibarTabs.filter(function(tab) {
-    return tab.title.toLowerCase().indexOf(query) >= 0 ||
-           tab.url.toLowerCase().indexOf(query) >= 0;
-  });
-  omnibarSelectedIndex = 0;
-  renderTabList(omnibarFilteredTabs);
+function activateSelectedTab() {
+    const tab = tabSearch.matches[tabSearch.selected];
+    if (tab) {
+        extensionCommunicator.requestActivateTab(tab.index);
+    }
 }
 
-function renderTabList(tabs) {
-  omnibarList.innerHTML = '';
-  tabs.forEach(function(tab, i) {
-    var item = document.createElement('div');
-    item.className = 'vimiumOmnibarListItem vimiumReset' + (i === omnibarSelectedIndex ? ' selected' : '');
-
-    var title = document.createElement('div');
-    title.className = 'vimiumOmnibarTitle vimiumReset';
-    title.textContent = tab.title || tab.url || 'Untitled tab';
-
-    var url = document.createElement('div');
-    url.className = 'vimiumOmnibarUrl vimiumReset';
-    url.textContent = tab.url || '';
-
-    item.appendChild(title);
-    item.appendChild(url);
-    item.addEventListener('click', function() {
-      omnibarSelectedIndex = i;
-      confirmOmnibar();
+function activateOpenUrlPromptMode() {
+    const { input } = openPrompt('Enter a URL or search', () => {
+        const query = input.value.trim();
+        if (query) {
+            window.open(resolveOmnibarUrl(query, settings.searchEngineUrl));
+        }
     });
-    omnibarList.appendChild(item);
-  });
-}
-
-function onOmnibarKeyDown(event) {
-  if (isEscape(event)) {
-    deactivateOmnibar();
-    event.stopPropagation();
-    event.preventDefault();
-    return;
-  }
-
-  if (omnibarMode === 'tabs') {
-    if (event.keyCode === 40 /* down */) {
-      moveOmnibarSelection(1);
-      event.stopPropagation();
-      event.preventDefault();
-      return;
-    }
-    if (event.keyCode === 38 /* up */) {
-      moveOmnibarSelection(-1);
-      event.stopPropagation();
-      event.preventDefault();
-      return;
-    }
-  }
-
-  if (event.keyCode === keyCodes.enter) {
-    confirmOmnibar();
-    event.stopPropagation();
-    event.preventDefault();
-    return;
-  }
-
-  // Let ordinary typing reach the input as usual, but keep it from leaking through to the
-  // underlying page or triggering other Vimari keybindings while the omnibar is open.
-  event.stopPropagation();
-}
-
-function moveOmnibarSelection(delta) {
-  if (omnibarFilteredTabs.length === 0) return;
-  omnibarSelectedIndex = (omnibarSelectedIndex + delta + omnibarFilteredTabs.length) % omnibarFilteredTabs.length;
-  renderTabList(omnibarFilteredTabs);
-}
-
-function confirmOmnibar() {
-  if (omnibarMode === 'tabs') {
-    var selectedTab = omnibarFilteredTabs[omnibarSelectedIndex];
-    if (selectedTab && selectedTab.index >= 0) {
-      extensionCommunicator.requestActivateTab(selectedTab.index);
-    }
-  } else if (omnibarMode === 'openUrl') {
-    var query = omnibarInput.value.trim();
-    if (query) {
-      window.open(resolveOmnibarUrl(query, settings.searchEngineUrl));
-    }
-  }
-  deactivateOmnibar();
 }
 
 /*
  * Turns whatever the user typed into a URL to navigate to: as-is if it already looks like a URL
- * (adding a https:// scheme if one is missing), otherwise as a query against searchEngineUrl.
+ * (adding a scheme if one is missing), otherwise as a query against searchEngineUrl.
  */
 function resolveOmnibarUrl(input, searchEngineUrl) {
-  if (looksLikeUrl(input)) {
-    return /^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : 'https://' + input;
-  }
-  return searchEngineUrl + encodeURIComponent(input);
+    if (!looksLikeUrl(input)) {
+        return searchEngineUrl + encodeURIComponent(input);
+    }
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) {
+        return input;
+    }
+    // Development servers rarely use https.
+    return (/^localhost\b/i.test(input) ? 'http://' : 'https://') + input;
 }
 
 function looksLikeUrl(input) {
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) return true;
-  if (/\s/.test(input)) return false;
-  if (/^localhost(:\d+)?(\/.*)?$/i.test(input)) return true;
-  return /^[^\s]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(input);
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(input)) return true;
+    if (/\s/.test(input)) return false;
+    if (/^localhost(:\d+)?(\/.*)?$/i.test(input)) return true;
+    return /^[^\s]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(input);
 }
 
-function deactivateOmnibar() {
-  if (!omnibarModeActivated) return;
-  omnibarInput.removeEventListener('keydown', onOmnibarKeyDown, true);
-  omnibarInput.removeEventListener('input', onOmnibarInput, true);
-  if (omnibarContainer && omnibarContainer.parentNode) {
-    omnibarContainer.parentNode.removeChild(omnibarContainer);
-  }
-  omnibarContainer = null;
-  omnibarInput = null;
-  omnibarList = null;
-  omnibarMode = null;
-  omnibarModeActivated = false;
-  omnibarTabs = [];
-  omnibarFilteredTabs = [];
-}
-
-// Export for tests
+// Export to make it testable
 window.looksLikeUrl = looksLikeUrl;
 window.resolveOmnibarUrl = resolveOmnibarUrl;
+window.activateTabSearchMode = activateTabSearchMode;
+window.onTabListResult = onTabListResult;

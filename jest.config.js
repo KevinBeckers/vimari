@@ -5,6 +5,7 @@ module.exports = {
     "./Vimari Extension/js/lib/mousetrap.js",
     "./Vimari Extension/js/injected.js",
     "./Vimari Extension/js/link-hints.js",
+    "./Vimari Extension/js/dialog.js",
     "./Vimari Extension/js/help.js",
     "./Vimari Extension/js/find.js",
     "./Vimari Extension/js/tab-search.js"

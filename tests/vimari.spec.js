@@ -233,19 +233,23 @@ describe('excludedUrls', () => {
     });
 });
 
+function mockDialogSupport() {
+    // jsdom has no support for shadow roots, constructed style sheets and dialogs.
+    global.CSSStyleSheet = class { replaceSync() {} };
+    HTMLElement.prototype.attachShadow = function () {
+        const shadowRoot = this.appendChild(document.createElement('div'));
+        Object.defineProperty(this, 'shadowRoot', { value: shadowRoot });
+        return shadowRoot;
+    };
+    HTMLElement.prototype.showModal = jest.fn();
+    HTMLElement.prototype.close = function () { this.dispatchEvent(new Event('close')); };
+}
+
 describe('shortcut help', () => {
     const defaults = require('../Vimari Extension/json/defaultSettings.json');
 
     beforeEach(() => {
-        // jsdom has no support for shadow roots, constructed style sheets and dialogs.
-        global.CSSStyleSheet = class { replaceSync() {} };
-        HTMLElement.prototype.attachShadow = function () {
-            const shadowRoot = this.appendChild(document.createElement('div'));
-            Object.defineProperty(this, 'shadowRoot', { value: shadowRoot });
-            return shadowRoot;
-        };
-        HTMLElement.prototype.showModal = jest.fn();
-        HTMLElement.prototype.close = function () { this.dispatchEvent(new Event('close')); };
+        mockDialogSupport();
     });
 
     it('lists the configured keys and toggles', () => {
@@ -424,6 +428,10 @@ describe('resolveOmnibarUrl', () => {
         expect(resolveOmnibarUrl('example.com', searchEngineUrl)).to.equal('https://example.com');
     });
 
+    it('adds http:// to localhost', () => {
+        expect(resolveOmnibarUrl('localhost:3000', searchEngineUrl)).to.equal('http://localhost:3000');
+    });
+
     it('leaves a URL with an explicit scheme untouched', () => {
         expect(resolveOmnibarUrl('http://example.com', searchEngineUrl)).to.equal('http://example.com');
     });
@@ -431,5 +439,37 @@ describe('resolveOmnibarUrl', () => {
     it('sends a plain query to the configured search engine', () => {
         expect(resolveOmnibarUrl('best pizza in town', searchEngineUrl))
             .to.equal('https://duckduckgo.com/?q=best%20pizza%20in%20town');
+    });
+});
+
+describe('tab search', () => {
+    it('filters the tabs and activates the selected one', () => {
+        mockDialogSupport();
+        Element.prototype.replaceChildren = function (...children) { this.textContent = ''; this.append(...children); };
+        Element.prototype.scrollIntoView = () => {};
+        global.extensionCommunicator = window.extensionCommunicatorMock;
+        const { requestTabList, requestActivateTab } = window.extensionCommunicatorMock;
+        window.activateTabSearchMode();
+        expect(requestTabList.mock.calls.length).to.be(1);
+        window.onTabListResult([
+            { index: 0, title: 'Mail', url: 'https://mail.test/' },
+            { index: 1, title: '', url: '' },
+            { index: 2, title: 'Issues', url: 'https://git.test/issues' },
+            { index: 3, title: 'Merge requests', url: 'https://git.test/merge' },
+        ]);
+        const input = document.querySelector('.vimariPrompt input');
+        const press = key => {
+            const event = new Event('keydown', { bubbles: true, cancelable: true });
+            event.key = key;
+            input.dispatchEvent(event);
+        };
+        expect(document.querySelectorAll('.vimariPrompt li')[1].textContent).to.be('Untitled tab');
+        input.value = 'GIT.test';
+        input.dispatchEvent(new Event('input'));
+        expect(document.querySelectorAll('.vimariPrompt li').length).to.be(2);
+        press('ArrowDown');
+        press('Enter');
+        expect(requestActivateTab.mock.calls).to.eql([[3]]);
+        expect(document.querySelector('.vimariPrompt')).to.be(null);
     });
 });
