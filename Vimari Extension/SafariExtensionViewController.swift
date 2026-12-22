@@ -45,7 +45,7 @@ class PopoverModel: ObservableObject {
 
     var dismiss: () -> Void = {}
 
-    // The extension lives in Vimari.app/Contents/PlugIns.
+    // The extension lives in Contents/PlugIns of the app.
     let appURL = Bundle.main.bundleURL
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
@@ -115,7 +115,7 @@ struct PopoverView: View {
                     .frame(width: 36, height: 36)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading) {
-                    Text("Vimari").font(.headline)
+                    Text("Vimari Plus").font(.headline)
                     Text(status).font(.subheadline).foregroundColor(.secondary)
                 }
             }
@@ -128,7 +128,7 @@ struct PopoverView: View {
             HStack {
                 Button("Edit Settings…", action: model.editSettings)
                 Spacer()
-                Button("Open Vimari", action: model.openApp)
+                Button("Open App", action: model.openApp)
             }
         }
         .padding(16)

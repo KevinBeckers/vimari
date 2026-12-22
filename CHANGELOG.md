@@ -1,7 +1,10 @@
 Changelog
 -------------
 
-### Unreleased
+### 2.2.0
+
+First release of the [Vimari Plus](https://github.com/KevinBeckers/vimari) fork. It has its own app name and identifier, so it can be
+installed next to the original and starts with the default settings.
 
 * Repeat scrolling, switching tabs, history and find with a count, such as <kbd>5</kbd><kbd>j</kbd>
 * Use shorter link hints where possible, instead of giving all hints the length of the longest one

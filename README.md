@@ -1,9 +1,9 @@
 <img align="left" width=160 style="padding: 10px" src="assets/logo.svg"></img>
 
-## Vimari
+## Vimari Plus
 _Keyboard Shortcuts extension for Safari_
 
-Vimari is a Safari extension that provides vim style keyboard based navigation.
+Vimari Plus is a Safari extension that provides vim style keyboard based navigation.
 This lets you control Safari from your keyboard instead of having to use your mouse to open links, scroll, etc.
 
 **This is a maintained fork of [televator-apps/vimari](https://github.com/televator-apps/vimari)**, which
@@ -43,10 +43,10 @@ The version in the Mac App Store and the releases of the original project do not
 
 1. Clone this repository and open `Vimari.xcodeproj` in Xcode
 2. Select your own team under _Signing & Capabilities_, for both the Vimari and the Vimari Extension target.
-   If Xcode does not accept the bundle identifiers, replace `net.televator.Vimari` by one of your own in both
-   targets and in `Vimari/ViewController.swift`
+   Replace the bundle identifier `nl.thecodelab.vimari` by one of your own in both, the one of the extension has to end
+   in `.SafariExtension`
 3. Run the project (<kbd>⌘</kbd><kbd>R</kbd>)
-4. Turn on Vimari in Safari under _Settings > Extensions_, and turn off the original version if you have it
+4. Turn on Vimari Plus in Safari under _Settings > Extensions_, and turn off the original version if you have it
 5. Reload the pages you had open
 
 ## Usage
