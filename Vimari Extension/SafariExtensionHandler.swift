@@ -90,9 +90,21 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
         SafariExtensionViewController.shared.refresh(for: window)
     }
 
-    override func validateToolbarItem(in _: SFSafariWindow, validationHandler: @escaping ((Bool, String) -> Void)) {
+    override func popoverDidClose(in window: SFSafariWindow) {
+        // An icon that was set while the popover was open is not always shown, so set it again.
+        DispatchQueue.main.async {
+            if SafariExtensionViewController.shared.isVimariActive {
+                self.updateIcon(in: window)
+            } else {
+                self.showDisabledIcon(in: window)
+            }
+        }
+    }
+
+    override func validateToolbarItem(in window: SFSafariWindow, validationHandler: @escaping ((Bool, String) -> Void)) {
         // This is called when Safari's state changed in some way that would require the extension's toolbar item to be validated again.
         validationHandler(true, "")
+        updateIcon(in: window)
     }
 
     override func popoverViewController() -> SFSafariExtensionViewController {
@@ -159,6 +171,27 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
         currentWindow(from: page) { window in
             window?.getToolbarItem { $0?.setImage(image) }
         }
+    }
+
+    /// Sets the icon for the active tab, pages where Vimari runs answer with their mode.
+    private func updateIcon(in window: SFSafariWindow) {
+        window.getActiveTab { tab in
+            guard let tab = tab else { return }
+            tab.getActivePage { page in
+                guard let page = page else { return self.showDisabledIcon(in: window) }
+                page.getPropertiesWithCompletionHandler { properties in
+                    // Vimari does not run on pages such as the start page.
+                    if !["http", "https", "file"].contains(properties?.url?.scheme) {
+                        self.showDisabledIcon(in: window)
+                    }
+                    page.dispatchMessageToScript(withName: "modeRequestedEvent", userInfo: nil)
+                }
+            }
+        }
+    }
+
+    private func showDisabledIcon(in window: SFSafariWindow) {
+        window.getToolbarItem { $0?.setImage(NSImage(named: "ToolbarItemIconDisabled")) }
     }
 
     // MARK: Settings

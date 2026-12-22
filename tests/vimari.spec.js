@@ -324,3 +324,35 @@ describe('find in page', () => {
         expect(document.querySelector('.vimariFind')).to.be(null);
     });
 });
+
+describe('typing in a field', () => {
+    it('is reported as insert mode', () => {
+        jest.useFakeTimers();
+        const visibility = jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+        const { reportMode } = window.extensionCommunicatorMock;
+        const settings = require('../Vimari Extension/json/defaultSettings.json');
+        const input = document.body.appendChild(document.createElement('input'));
+        const focusChanges = () => {
+            document.dispatchEvent(new Event('focusout'));
+            document.dispatchEvent(new Event('focusin'));
+            jest.runAllTimers();
+        };
+        window.setSettings(settings);
+        reportMode.mockClear();
+
+        input.focus();
+        focusChanges();
+        expect(reportMode.mock.calls).to.eql([['insertMode']]);
+        input.blur();
+        focusChanges();
+        expect(reportMode.mock.calls.pop()).to.eql(['normalMode']);
+
+        // With a modifier the bindings keep working in a field.
+        window.setSettings({ ...settings, modifier: 'ctrl' });
+        input.focus();
+        focusChanges();
+        expect(reportMode.mock.calls.pop()).to.eql(['normalMode']);
+        visibility.mockRestore();
+        jest.useRealTimers();
+    });
+});

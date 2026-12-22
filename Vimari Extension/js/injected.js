@@ -179,12 +179,12 @@ Mousetrap.prototype.stopCallback = function(e, element, combo) {
     // Events from a shadow DOM are retargeted to the host, look up the real target.
     element = e.composedPath()[0] || element;
 
-    var tagName = element.tagName;
-    var contentIsEditable = element.isContentEditable;
-
-    // stop for input, select, and textarea
-    return tagName === 'INPUT' || tagName === 'SELECT' || tagName === 'TEXTAREA' || contentIsEditable;
+    return receivesTyping(element);
 };
+
+function receivesTyping(element) {
+    return ['INPUT', 'SELECT', 'TEXTAREA'].includes(element.tagName) || Boolean(element.isContentEditable);
+}
 
 // Set up key codes to event handlers
 function bindKeyCodesToActions(settings) {
@@ -244,8 +244,25 @@ function enterInsertMode() {
 function reportMode() {
     // Without settings it is not known yet whether Vimari is enabled here.
     if (topWindow && settings.bindings && document.visibilityState === 'visible') {
-        extensionCommunicator.reportMode(!extensionActive ? 'disabledMode' : insertMode ? 'insertMode' : 'normalMode');
+        extensionCommunicator.reportMode(currentMode());
     }
+}
+
+function currentMode() {
+    if (!extensionActive) {
+        return 'disabledMode';
+    }
+    // Bindings are also off while typing in a field, unless they use a modifier.
+    const element = deepActiveElement();
+    const typing = !settings.modifier && element !== null && receivesTyping(element);
+    return insertMode || typing ? 'insertMode' : 'normalMode';
+}
+
+// Wait until the focus has settled, moving between fields first leaves the old one.
+let focusTimer;
+function reportModeAfterFocus() {
+    clearTimeout(focusTimer);
+    focusTimer = setTimeout(reportMode, 0);
 }
 
 function executeAction(actionName) {
@@ -396,6 +413,8 @@ function messageHandler(event){
         setSettings(event.message);
     } else if (event.name == "settingsChangedEvent" && !inIframe()) {
         extensionCommunicator.requestSettingsUpdate();
+    } else if (event.name == "modeRequestedEvent") {
+        reportMode();
     } else if (event.name == "menuOpenedEvent" && !inIframe()) {
         extensionCommunicator.reportExcluded(isExcludedUrl(settings.excludedUrls || "", document.URL));
     }
@@ -473,6 +492,8 @@ if(!inIframe()){
     // Switching tabs, and going back to a page Safari kept in memory.
     document.addEventListener("visibilitychange", reportMode);
     window.addEventListener("pageshow", reportMode);
+    document.addEventListener("focusin", reportModeAfterFocus);
+    document.addEventListener("focusout", reportModeAfterFocus);
 }
                                  
 // Export to make it testable

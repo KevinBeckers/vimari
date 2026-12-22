@@ -12,8 +12,8 @@ Changelog
 * Show all keyboard shortcuts with <kbd>?</kbd>
 * Fix all bindings failing when an action is missing from the settings file ([#298](https://github.com/televator-apps/vimari/issues/298)), new actions get their default key
 * Add a toolbar menu to turn Vimari on or off, everywhere or for the current site
-* Show a gray toolbar icon where Vimari is turned off, and show in the menu when `excludedUrls` is the reason
-* Show an orange toolbar icon in insert mode
+* Show a gray, struck through toolbar icon where Vimari is turned off or does not run, and show in the menu when `excludedUrls` is the reason
+* Show an orange toolbar icon in insert mode and while typing in a field
 * Show link hints on small and heavily rounded elements ([#300](https://github.com/televator-apps/vimari/issues/300))
 
 ### 2.1.1

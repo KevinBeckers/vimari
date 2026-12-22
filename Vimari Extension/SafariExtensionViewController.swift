@@ -29,6 +29,9 @@ class SafariExtensionViewController: SFSafariExtensionViewController {
         }
     }
 
+    /// Whether Vimari is on for the site the popover was opened on.
+    var isVimariActive: Bool { model.isEnabled && model.isSiteEnabled && !model.isExcluded }
+
     func setExcluded(_ excluded: Bool) {
         DispatchQueue.main.async { self.model.isExcluded = excluded }
     }
