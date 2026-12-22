@@ -38,16 +38,24 @@ See the [changelog](CHANGELOG.md) for the details.
 
 ## Installation
 
-There is no prebuilt version of this fork yet, so you need [Xcode](https://apps.apple.com/app/xcode/id497799835) to build it.
-The version in the Mac App Store and the releases of the original project do not have the changes above.
+Vimari Plus needs macOS 12 or later. The version in the Mac App Store and the releases of the original project do not have
+the changes above.
+
+1. Download the zip of the [latest release](https://github.com/KevinBeckers/vimari/releases/latest) and unzip it
+2. Move Vimari Plus to your `/Applications` folder and open it
+3. Turn on Vimari Plus in Safari under _Settings > Extensions_, and turn off the original version if you have it
+4. Reload the pages you had open
+
+### Build it yourself
+
+You need [Xcode](https://apps.apple.com/app/xcode/id497799835).
 
 1. Clone this repository and open `Vimari.xcodeproj` in Xcode
 2. Select your own team under _Signing & Capabilities_, for both the Vimari and the Vimari Extension target.
    Replace the bundle identifier `nl.thecodelab.vimari` by one of your own in both, the one of the extension has to end
    in `.SafariExtension`
 3. Run the project (<kbd>⌘</kbd><kbd>R</kbd>)
-4. Turn on Vimari Plus in Safari under _Settings > Extensions_, and turn off the original version if you have it
-5. Reload the pages you had open
+4. Turn it on in Safari, as above
 
 ## Usage
 
