@@ -36,4 +36,8 @@ spctl --assess --type execute --verbose "$app"
 # Again, now with the notarization ticket in the app.
 rm "$zip"
 ditto -c -k --keepParent "$app" "$zip"
+
+# Safari also lists the extension of the build, next to the installed one.
+pluginkit -r "$app/Contents/PlugIns/Vimari Extension.appex"
+rm -r "$app"
 shasum -a 256 "$zip"
