@@ -3,6 +3,7 @@ Changelog
 
 ### Unreleased
 
+* Use shorter link hints where possible, instead of giving all hints the length of the longest one
 * Search the open tabs of the window with <kbd>T</kbd>, open a URL or search query in a new tab with <kbd>O</kbd> (by [Bakhtarian](https://github.com/Bakhtarian), [#307](https://github.com/televator-apps/vimari/pull/307))
 * Require macOS 12 or later, the minimum supported by current Xcode versions
 * Fix crash when opening an element without a URL in a new tab, it is now clicked instead

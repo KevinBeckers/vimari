@@ -56,14 +56,9 @@ function buildLinkHints() {
   if (shouldCopyLinkHint)
     visibleElements = visibleElements.filter(function(visible) { return getLinkUrl(visible.element); });
 
-  // Initialize the number used to generate the character hints to be as many digits as we need to
-  // highlight all the links on the page; we don't want some link hints to have more chars than others.
-  var digitsNeeded = Math.ceil(logXOfBase(visibleElements.length, settings.linkHintCharacters.length));
-  var linkHintNumber = 0;
-  for (var i = 0; i < visibleElements.length; i++) {
-    hintMarkers.push(createMarkerFor(visibleElements[i], linkHintNumber, digitsNeeded));
-    linkHintNumber++;
-  }
+  var hintStrings = generateHintStrings(visibleElements.length, settings.linkHintCharacters);
+  for (var i = 0; i < visibleElements.length; i++)
+    hintMarkers.push(createMarkerFor(visibleElements[i], hintStrings[i]));
   // Note(philc): Append these markers as top level children instead of as child nodes to the link itself,
   // because some clickable elements cannot contain children, e.g. submit buttons. This has the caveat
   // that if you scroll the page and the link has position=fixed, the marker will not stay fixed.
@@ -81,8 +76,6 @@ function getLinkUrl(element) {
   var link = element.closest('a[href]');
   return link && link.href;
 }
-
-function logXOfBase(x, base) { return Math.log(x) / Math.log(base); }
 
 /*
  * Returns all clickable elements that are not hidden and are in the current viewport.
@@ -283,13 +276,12 @@ function onKeyUpInLinkHintsMode(event) {
  * on that link and exit link hints mode.
  */
 function updateLinkHints() {
-  var hintStringLength = hintMarkers[0].getAttribute("hintString").length
   var matchString = hintKeystrokeQueue.join("");
   var linksMatched = highlightLinkMatches(matchString);
   if (linksMatched.length === 0) {
     deactivateLinkHintsMode();
-  } else if (linksMatched.length === 1 && matchString.length === hintStringLength) {
-    var matchedLink = linksMatched[0];
+  } else if (linksMatched.length === 1 && linksMatched[0].getAttribute("hintString") === matchString) {
+    var matchedLink = linksMatched[0].clickableItem;
     if (shouldCopyLinkHint) {
       copyText(getLinkUrl(matchedLink));
       deactivateLinkHintsMode();
@@ -339,7 +331,7 @@ function highlightLinkMatches(searchString) {
         linkMarker.style.display = "";
       for (var j = 0; j < linkMarker.childNodes.length; j++)
         linkMarker.childNodes[j].className = (j >= searchString.length) ? "" : "matchingCharacter";
-      linksMatched.push(linkMarker.clickableItem);
+      linksMatched.push(linkMarker);
     } else {
       linkMarker.style.display = "none";
     }
@@ -348,25 +340,20 @@ function highlightLinkMatches(searchString) {
 }
 
 /*
- * Converts a number like "8" into a hint string like "JK". This is used to sequentially generate all of
- * the hint text. The hint string will be "padded with zeroes" to ensure its length is equal to numHintDigits.
+ * Returns the given number of hint strings, as short as possible. No hint is the start of another one, so
+ * a hint can be followed as soon as it is typed.
  */
-function numberToHintString(number, numHintDigits) {
-  var base = settings.linkHintCharacters.length;
-  var hintString = [];
-  var remainder = 0;
-  do {
-    remainder = number % base;
-    hintString.unshift(settings.linkHintCharacters[remainder]);
-    number -= remainder;
-    number /= Math.floor(base);
-  } while (number > 0);
-
-  // Pad the hint string we're returning so that it matches numHintDigits.
-  var hintStringLength = hintString.length;
-  for (var i = 0; i < numHintDigits - hintStringLength; i++)
-    hintString.unshift(settings.linkHintCharacters[0]);
-  return hintString.reverse().join("");
+function generateHintStrings(count, characters) {
+  var hints = [""];
+  var used = 0;
+  // Replace the shortest hint by longer ones until there are enough.
+  while (hints.length - used < count || hints.length === 1) {
+    var hint = hints[used++];
+    for (var i = 0; i < characters.length; i++)
+      hints.push(characters[i] + hint);
+  }
+  // Reversing after the sort gives nearby links a different first character.
+  return hints.slice(used, used + count).sort().map(function(hint) { return hint.split("").reverse().join(""); });
 }
 
 function simulateClick(link, openInNewTab) {
@@ -402,8 +389,7 @@ function resetLinkHintsMode() {
 /*
  * Creates a link marker for the given link.
  */
-function createMarkerFor(link, linkHintNumber, linkHintDigits) {
-  var hintString = numberToHintString(linkHintNumber, linkHintDigits);
+function createMarkerFor(link, hintString) {
   var marker = document.createElement("div");
   marker.className = "internalVimiumHintMarker vimiumReset";
   var innerHTML = [];
@@ -428,5 +414,6 @@ function createMarkerFor(link, linkHintNumber, linkHintDigits) {
 // Export to make it testable
 window.deactivateLinkHintsMode = deactivateLinkHintsMode;
 window.activateLinkHintsMode = activateLinkHintsMode;
+window.generateHintStrings = generateHintStrings;
 window.isVisible = isVisible;
 window.simulateClick = simulateClick;

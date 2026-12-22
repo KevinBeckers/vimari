@@ -473,3 +473,24 @@ describe('tab search', () => {
         expect(document.querySelector('.vimariPrompt')).to.be(null);
     });
 });
+
+describe('generateHintStrings', () => {
+    const generate = window.generateHintStrings;
+    const lengths = hints => hints.reduce((all, { length }) => ({ ...all, [length]: (all[length] || 0) + 1 }), {});
+
+    it('gives enough unique hints that are never the start of another one', () => {
+        [1, 2, 3, 9, 10, 81, 82, 100, 730].forEach(count => ['ab', 'asdfghjkl'].forEach(characters => {
+            const hints = generate(count, characters);
+            expect(hints.length).to.be(count);
+            expect(new Set(hints).size).to.be(count);
+            // When sorted, a hint is directly followed by the ones that start with it.
+            hints.sort().forEach((hint, i) => expect(i > 0 && hint.startsWith(hints[i - 1])).to.be(false));
+        }));
+    });
+
+    it('keeps them as short as possible', () => {
+        expect(lengths(generate(9, 'asdfghjkl'))).to.eql({ 1: 9 });
+        expect(lengths(generate(12, 'asdfghjkl'))).to.eql({ 1: 8, 2: 4 });
+        expect(lengths(generate(100, 'asdfghjkl'))).to.eql({ 2: 78, 3: 22 });
+    });
+});
