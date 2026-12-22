@@ -312,20 +312,65 @@ describe('copying a link URL', () => {
 });
 
 describe('find in page', () => {
-    it('searches on enter, repeats and closes the bar', () => {
-        Object.assign(global, { HUD: { showForDuration: jest.fn() }, hudDuration: 0 });
-        window.find = jest.fn(() => false);
-        window.openFindBar();
+    const { requestRememberFind } = window.extensionCommunicatorMock;
+    const press = key => {
+        const event = new Event('keydown', { bubbles: true, cancelable: true });
+        event.key = key;
+        document.querySelector('.vimariFind').dispatchEvent(event);
+    };
+    const type = text => {
         const input = document.querySelector('.vimariFind');
-        input.value = 'needle';
-        const enter = new Event('keydown', { bubbles: true, cancelable: true });
-        enter.key = 'Enter';
-        input.dispatchEvent(enter);
-        window.findNext(true);
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+    };
 
-        expect(window.find.mock.calls).to.eql([['needle', false, false, true], ['needle', false, true, true]]);
-        expect(global.HUD.showForDuration.mock.calls[0][0]).to.be('No matches');
+    beforeEach(() => {
+        requestRememberFind.mockClear();
+        // jsdom can not search, highlight or select.
+        const range = { cloneRange: () => range };
+        const selection = { rangeCount: 1, getRangeAt: () => range,
+            removeAllRanges: () => {}, addRange: jest.fn(), collapseToStart: () => {} };
+        window.getSelection = () => selection;
+        window.scrollTo = jest.fn();
+        window.find = jest.fn(text => 'needle'.startsWith(text));
+        Object.assign(global, {
+            CSS: {}, settings: {}, hudDuration: 0,
+            HUD: { showForDuration: jest.fn() },
+            extensionCommunicator: window.extensionCommunicatorMock,
+        });
+    });
+
+    it('continues with the search of the previous page', () => {
+        global.settings.findQuery = 'need';
+        window.findNext(true);
+        expect(window.find.mock.calls).to.eql([['need', false, true, true]]);
+    });
+
+    it('searches while typing and remembers the query on enter', () => {
+        window.openFindBar();
+        type('n');
+        type('needle');
+        expect(window.find.mock.calls.map(([text]) => text)).to.eql(['n', 'needle']);
+        press('Enter');
+        expect(requestRememberFind.mock.calls).to.eql([['needle']]);
         expect(document.querySelector('.vimariFind')).to.be(null);
+        window.findNext(false);
+        expect(window.find.mock.calls.pop()).to.eql(['needle', false, false, true]);
+    });
+
+    it('goes back on escape and tells when nothing is found', () => {
+        window.openFindBar();
+        type('xyz');
+        expect(document.querySelector('.vimariFind').getAttribute('aria-invalid')).to.be('true');
+        press('Enter');
+        expect(global.HUD.showForDuration.mock.calls[0][0]).to.be('No matches');
+
+        window.openFindBar();
+        type('needle');
+        press('Escape');
+        expect(window.scrollTo.mock.calls.pop()).to.eql([0, 0]);
+        expect(document.querySelector('.vimariFind')).to.be(null);
+        expect(requestRememberFind.mock.calls.length).to.be(0);
     });
 });
 

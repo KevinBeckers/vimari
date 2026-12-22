@@ -25,6 +25,9 @@ var SafariExtensionCommunicator = (function (msgHandler) {
     publicAPI.requestCopy = function (text) {
         sendMessage("copyText", { text: text })
     }
+    publicAPI.requestRememberFind = function (query) {
+        sendMessage("rememberFind", { query: query })
+    }
     publicAPI.reportMode = function (mode) {
         sendMessage(mode)
     }

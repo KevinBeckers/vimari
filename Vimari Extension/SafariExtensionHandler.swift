@@ -7,6 +7,7 @@ enum ActionType: String {
     case closeTab
     case updateSettings
     case copyText
+    case rememberFind
     case insertMode
     case normalMode
     case disabledMode
@@ -32,6 +33,9 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
     }
     
     let configuration: ConfigurationModelProtocol = ConfigurationModel()
+
+    /// The last search, for going on with it on the next page. Only kept in memory.
+    private static var findQuery = ""
     
     //MARK: Overrides
 
@@ -70,6 +74,8 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
             closeTab(from: page)
         case .updateSettings:
             updateSettings(page: page, site: userInfo?["site"] as? String)
+        case .rememberFind:
+            Self.findQuery = userInfo?["query"] as? String ?? ""
         case .copyText:
             guard let text = userInfo?["text"] as? String else { return }
             NSPasteboard.general.clearContents()
@@ -270,6 +276,7 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
                 settings = try configuration.getDefaultSettings()
             }
             settings["enabled"] = configuration.isEnabled && !configuration.disabledSites.contains(site ?? "")
+            settings["findQuery"] = Self.findQuery
             page.dispatch(settings: settings)
         } catch {
             NSLog(error.localizedDescription)

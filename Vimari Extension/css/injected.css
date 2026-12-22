@@ -135,3 +135,12 @@ input.vimariFind {
 input.vimariFind:focus {
   outline: 2px solid AccentColor;
 }
+
+input.vimariFind[aria-invalid="true"] {
+  outline-color: #ff453a;
+}
+
+::highlight(vimari-find) {
+  background-color: #feda31;
+  color: #000;
+}
