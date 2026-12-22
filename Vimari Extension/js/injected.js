@@ -105,8 +105,52 @@ var actionMap = {
 		function() { findNext(false); },
 
 	'findPrevious':
-		function() { findNext(true); }
+		function() { findNext(true); },
+
+	'goToPreviousPage':
+		function() { followPageLink(previousPage); },
+
+	'goToNextPage':
+		function() { followPageLink(nextPage); }
 };
+
+// How paginated sites mark their links, best match first.
+const previousPage = { rel: ['prev', 'previous'], words: ['previous', 'prev', 'vorige'], symbols: ['‹', '<', '←', '«', '<<'] };
+const nextPage = { rel: ['next'], words: ['next', 'volgende'], symbols: ['›', '>', '→', '»', '>>'] };
+
+function followPageLink(page) {
+	const link = findPageLink(page);
+	if (!link) {
+		HUD.showForDuration('No page link found', hudDuration);
+	} else if (link.tagName === 'LINK') {
+		window.location.href = link.href;
+	} else {
+		link.click();
+	}
+}
+
+function findPageLink({ rel, words, symbols }) {
+	const marked = ['a', 'link'].flatMap(tag => rel.map(value => `${tag}[rel~="${value}"][href]`))
+		.map(selector => document.querySelector(selector)).find(Boolean);
+	if (marked) {
+		return marked;
+	}
+
+	// Page links are usually below the content, so start at the end.
+	const candidates = [...document.querySelectorAll('a[href], button, [role="button"], [role="link"]')].reverse()
+		.filter(element => element.getClientRects().length && !element.disabled && element.getAttribute('aria-disabled') !== 'true')
+		.map(element => ({
+			element,
+			labels: [element.textContent, element.getAttribute('aria-label'), element.title]
+				.map(label => (label || '').trim().toLowerCase()),
+		}));
+	const find = matches => (candidates.find(({ labels }) => labels.some(matches)) || {}).element;
+
+	// Up to two words, "next page" is a page link but "what to read next" is not.
+	const wordsIn = label => label.match(/\p{L}+/gu) || [];
+	return find(label => wordsIn(label).length <= 2 && words.includes(wordsIn(label)[0])) ||
+		symbols.map(symbol => find(label => label === symbol)).find(Boolean);
+}
 
 function copyText(text) {
 	extensionCommunicator.requestCopy(text);
@@ -501,6 +545,9 @@ window.isExcludedUrl = isExcludedUrl;
 window.stripProtocolAndWww = stripProtocolAndWww;
 window.isActiveElementEditable = isActiveElementEditable;
 window.setSettings = setSettings;
+window.findPageLink = findPageLink;
+window.nextPage = nextPage;
+window.previousPage = previousPage;
 window.copyText = copyText;
 window.getKeyCode = getKeyCode;
 window.messageHandler = messageHandler;

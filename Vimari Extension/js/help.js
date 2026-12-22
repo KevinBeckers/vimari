@@ -23,6 +23,8 @@ const helpColumns = [
             newTabHintToggle: 'Open link in new tab',
             copyLinkUrl: 'Copy link URL',
             copyUrl: 'Copy page URL',
+            goToPreviousPage: 'Previous page',
+            goToNextPage: 'Next page',
             goToFirstInput: 'Focus first input',
             reload: 'Reload',
         }],

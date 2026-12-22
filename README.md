@@ -122,6 +122,8 @@ These bindings are the ones set by default, however you are able to change them 
     /       Find in page
     n       Next match
     N       Previous match
+    [ [     Previous page of a paginated site
+    ] ]     Next page of a paginated site
     y y     Copy the page URL
     y f     Copy a link URL
 

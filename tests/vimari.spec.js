@@ -356,3 +356,32 @@ describe('typing in a field', () => {
         jest.useRealTimers();
     });
 });
+
+describe('page links', () => {
+    const found = (html, page) => {
+        // jsdom has no layout, treat everything as visible.
+        const rects = jest.spyOn(Element.prototype, 'getClientRects').mockReturnValue([{}]);
+        document.body.innerHTML = html;
+        const link = window.findPageLink(page);
+        rects.mockRestore();
+        return link && link.id;
+    };
+
+    it('prefers links the site marks itself', () => {
+        const html = '<a id="a" href="#">Next</a><a id="b" rel="nofollow next" href="#">2</a><a id="c" rel="prev" href="#">1</a>';
+        expect(found(html, window.nextPage)).to.be('b');
+        expect(found(html, window.previousPage)).to.be('c');
+    });
+
+    it('finds links by their label', () => {
+        expect(found('<a id="a" href="#">Next page ›</a><a href="#">What to read next</a>', window.nextPage)).to.be('a');
+        expect(found('<a id="a" href="#">Vorige</a><a href="#">Volgende</a>', window.previousPage)).to.be('a');
+        expect(found('<a href="#">2</a><button id="a" aria-label="Next page"></button>', window.nextPage)).to.be('a');
+        expect(found('<a href="#">»</a><a id="a" href="#">›</a><a href="#">»</a>', window.nextPage)).to.be('a');
+    });
+
+    it('ignores disabled and unrelated links', () => {
+        expect(found('<button disabled>Next</button><a href="#" aria-disabled="true">Next</a><a href="#">Nextcloud</a>',
+            window.nextPage)).to.be(undefined);
+    });
+});

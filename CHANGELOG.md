@@ -7,6 +7,7 @@ Changelog
 * Fix crash when opening an element without a URL in a new tab, it is now clicked instead
 * Recognise inputs in shadow DOM and all contenteditable elements, so typing no longer triggers bindings
 * Keep the <kbd>i</kbd> that enters insert mode from triggering website shortcuts, such as "new issue" on GitLab
+* Go to the previous or next page of paginated sites with <kbd>[ [</kbd> and <kbd>] ]</kbd>
 * Find in page with <kbd>/</kbd>, go to the next or previous match with <kbd>n</kbd> and <kbd>N</kbd>
 * Copy the page URL with <kbd>y y</kbd> and a link URL with <kbd>y f</kbd>
 * Show all keyboard shortcuts with <kbd>?</kbd>

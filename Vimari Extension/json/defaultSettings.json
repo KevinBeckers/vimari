@@ -33,6 +33,8 @@
       "copyLinkUrl": "y f",
       "find": "/",
       "findNext": "n",
-      "findPrevious": "shift+n"
+      "findPrevious": "shift+n",
+      "goToPreviousPage": "[ [",
+      "goToNextPage": "] ]"
   }
 }
