@@ -30,6 +30,9 @@
       "duplicateTab": "y t",
       "showHelp": "?",
       "copyUrl": "y y",
-      "copyLinkUrl": "y f"
+      "copyLinkUrl": "y f",
+      "find": "/",
+      "findNext": "n",
+      "findPrevious": "shift+n"
   }
 }

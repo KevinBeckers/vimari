@@ -96,7 +96,16 @@ var actionMap = {
 
 	'copyLinkUrl' : function() {
 		HUD.showForDuration('Copy link URL', hudDuration);
-		activateLinkHintsMode(false, false, true); }
+		activateLinkHintsMode(false, false, true); },
+
+	'find':
+		function() { openFindBar(); },
+
+	'findNext':
+		function() { findNext(false); },
+
+	'findPrevious':
+		function() { findNext(true); }
 };
 
 function copyText(text) {

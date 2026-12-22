@@ -26,6 +26,11 @@ const helpColumns = [
             goToFirstInput: 'Focus first input',
             reload: 'Reload',
         }],
+        ['Find', {
+            find: 'Find in page',
+            findNext: 'Next match',
+            findPrevious: 'Previous match',
+        }],
     ],
     [
         ['Tabs', {

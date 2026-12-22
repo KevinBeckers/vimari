@@ -306,3 +306,21 @@ describe('copying a link URL', () => {
         style.mockRestore();
     });
 });
+
+describe('find in page', () => {
+    it('searches on enter, repeats and closes the bar', () => {
+        Object.assign(global, { HUD: { showForDuration: jest.fn() }, hudDuration: 0 });
+        window.find = jest.fn(() => false);
+        window.openFindBar();
+        const input = document.querySelector('.vimariFind');
+        input.value = 'needle';
+        const enter = new Event('keydown', { bubbles: true, cancelable: true });
+        enter.key = 'Enter';
+        input.dispatchEvent(enter);
+        window.findNext(true);
+
+        expect(window.find.mock.calls).to.eql([['needle', false, false, true], ['needle', false, true, true]]);
+        expect(global.HUD.showForDuration.mock.calls[0][0]).to.be('No matches');
+        expect(document.querySelector('.vimariFind')).to.be(null);
+    });
+});
