@@ -21,6 +21,10 @@ var SafariExtensionCommunicator = (function (msgHandler) {
     publicAPI.requestCloseTab = function () {
         sendMessage("closeTab")
     }
+    // Copied by the extension, navigator.clipboard is not available on http pages.
+    publicAPI.requestCopy = function (text) {
+        sendMessage("copyText", { text: text })
+    }
     publicAPI.reportMode = function (mode) {
         sendMessage(mode)
     }

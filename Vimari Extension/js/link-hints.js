@@ -14,6 +14,7 @@ var hintKeystrokeQueue = [];
 var linkHintsModeActivated = false;
 var shouldOpenLinkHintInNewTab = false;
 var shouldOpenLinkHintWithQueue = false;
+var shouldCopyLinkHint = false;
 // Whether link hint's "open in current/new tab" setting is currently toggled 
 var openLinkModeToggle = false;
 // Whether we have added to the page the CSS needed to display link hints.
@@ -24,13 +25,19 @@ function activateLinkHintsModeToOpenInNewTab() { activateLinkHintsMode(true, fal
 
 function activateLinkHintsModeWithQueue() { activateLinkHintsMode(true, true); }
 
-function activateLinkHintsMode(openInNewTab, withQueue) {
+function activateLinkHintsMode(openInNewTab, withQueue, copyUrl) {
   if (!linkHintsCssAdded)
     addCssToPage(linkHintCss); // linkHintCss is declared by vimiumFrontend.js
   linkHintCssAdded = true;
   linkHintsModeActivated = true;
   setOpenLinkMode(openInNewTab, withQueue);
+  shouldCopyLinkHint = Boolean(copyUrl);
   buildLinkHints();
+  if (hintMarkers.length === 0) {
+    deactivateLinkHintsMode();
+    HUD.showForDuration('No links found', hudDuration);
+    return;
+  }
   document.addEventListener("keydown", onKeyDownInLinkHintsMode, true);
   document.addEventListener("keyup", onKeyUpInLinkHintsMode, true);
 }
@@ -46,6 +53,8 @@ function setOpenLinkMode(openInNewTab, withQueue) {
  */
 function buildLinkHints() {
   var visibleElements = getVisibleClickableElements();
+  if (shouldCopyLinkHint)
+    visibleElements = visibleElements.filter(function(visible) { return getLinkUrl(visible.element); });
 
   // Initialize the number used to generate the character hints to be as many digits as we need to
   // highlight all the links on the page; we don't want some link hints to have more chars than others.
@@ -65,6 +74,12 @@ function buildLinkHints() {
   for (var i = 0; i < hintMarkers.length; i++)
     hintMarkerContainingDiv.appendChild(hintMarkers[i]);
   document.body.appendChild(hintMarkerContainingDiv);
+}
+
+// The hinted element can also be a child of the link.
+function getLinkUrl(element) {
+  var link = element.closest('a[href]');
+  return link && link.href;
 }
 
 function logXOfBase(x, base) { return Math.log(x) / Math.log(base); }
@@ -275,7 +290,10 @@ function updateLinkHints() {
     deactivateLinkHintsMode();
   } else if (linksMatched.length === 1 && matchString.length === hintStringLength) {
     var matchedLink = linksMatched[0];
-    if (isSelectable(matchedLink)) {
+    if (shouldCopyLinkHint) {
+      copyText(getLinkUrl(matchedLink));
+      deactivateLinkHintsMode();
+    } else if (isSelectable(matchedLink)) {
       matchedLink.focus();
       // When focusing a textbox, put the selection caret at the end of the textbox's contents.
       matchedLink.setSelectionRange(matchedLink.value.length, matchedLink.value.length);
@@ -409,5 +427,6 @@ function createMarkerFor(link, linkHintNumber, linkHintDigits) {
 
 // Export to make it testable
 window.deactivateLinkHintsMode = deactivateLinkHintsMode;
+window.activateLinkHintsMode = activateLinkHintsMode;
 window.isVisible = isVisible;
 window.simulateClick = simulateClick;

@@ -89,8 +89,20 @@ var actionMap = {
 		function() { goToFirstInput(); },
 
 	'showHelp':
-		function() { toggleHelp(); }
+		function() { toggleHelp(); },
+
+	'copyUrl':
+		function() { copyText(window.location.href); },
+
+	'copyLinkUrl' : function() {
+		HUD.showForDuration('Copy link URL', hudDuration);
+		activateLinkHintsMode(false, false, true); }
 };
+
+function copyText(text) {
+	extensionCommunicator.requestCopy(text);
+	HUD.showForDuration('URL copied', hudDuration);
+}
 
 // Inspiration and general algorithm taken from sVim.
 function goToFirstInput() {
@@ -459,5 +471,6 @@ window.isExcludedUrl = isExcludedUrl;
 window.stripProtocolAndWww = stripProtocolAndWww;
 window.isActiveElementEditable = isActiveElementEditable;
 window.setSettings = setSettings;
+window.copyText = copyText;
 window.getKeyCode = getKeyCode;
 window.messageHandler = messageHandler;

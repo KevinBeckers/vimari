@@ -10,6 +10,7 @@ window.safari = safari;
 
 window.extensionCommunicatorMock = {
   requestSettingsUpdate: function () {},
+  requestCopy: jest.fn(),
   reportMode: jest.fn(),
   reportExcluded: jest.fn(),
 };

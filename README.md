@@ -119,6 +119,8 @@ These bindings are the ones set by default, however you are able to change them 
     g g     Go to top of page
     G       Go to bottom of page
     g i     Go to first input
+    y y     Copy the page URL
+    y f     Copy a link URL
 
 #### Page/Tab navigation
     H       History back

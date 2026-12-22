@@ -267,3 +267,42 @@ describe('shortcut help', () => {
         window.toggleHelp();
     });
 });
+
+describe('copying a link URL', () => {
+    it('only hints links and copies the chosen one', () => {
+        const { requestCopy } = window.extensionCommunicatorMock;
+        document.body.innerHTML = '<a href="https://example.com/a">a</a><button>b</button>';
+        // jsdom has no layout.
+        const rect = { left: 10, top: 10, width: 100, height: 30 };
+        const rects = jest.spyOn(Element.prototype, 'getClientRects').mockReturnValue([rect]);
+        const style = jest.spyOn(window, 'getComputedStyle').mockReturnValue({
+            getPropertyValue: name => ({ visibility: 'visible', display: 'block' })[name],
+            borderTopLeftRadius: '0px',
+        });
+        let probed = 0;
+        const elements = document.querySelectorAll('a, button');
+        document.elementFromPoint = () => elements[probed++];
+        Object.assign(global, {
+            currentZoomLevel: 100,
+            linkHintCss: {},
+            hudDuration: 0,
+            addCssToPage: () => {},
+            HUD: { showForDuration: () => {} },
+            copyText: window.copyText,
+            settings: require('../Vimari Extension/json/defaultSettings.json'),
+            keyCodes: { ESC: 27, shiftKey: 16, backspace: 8, deleteKey: 46 },
+            getKeyChar: event => event.key,
+            isEscape: () => false,
+        });
+
+        window.activateLinkHintsMode(false, false, true);
+        expect(document.querySelectorAll('.internalVimiumHintMarker').length).to.be(1);
+        const event = new Event('keydown', { bubbles: true, cancelable: true });
+        event.key = 'a';
+        document.body.dispatchEvent(event);
+        expect(requestCopy.mock.calls).to.eql([['https://example.com/a']]);
+        expect(document.querySelector('.internalVimiumHintMarker')).to.be(null);
+        rects.mockRestore();
+        style.mockRestore();
+    });
+});

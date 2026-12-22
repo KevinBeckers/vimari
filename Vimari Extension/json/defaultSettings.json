@@ -28,6 +28,8 @@
       "closeTab": "x",
       "openTab": "t",
       "duplicateTab": "y t",
-      "showHelp": "?"
+      "showHelp": "?",
+      "copyUrl": "y y",
+      "copyLinkUrl": "y f"
   }
 }

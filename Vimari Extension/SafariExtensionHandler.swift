@@ -6,6 +6,7 @@ enum ActionType: String {
     case tabBackward
     case closeTab
     case updateSettings
+    case copyText
     case insertMode
     case normalMode
     case disabledMode
@@ -67,6 +68,10 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
             closeTab(from: page)
         case .updateSettings:
             updateSettings(page: page, site: userInfo?["site"] as? String)
+        case .copyText:
+            guard let text = userInfo?["text"] as? String else { return }
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
         case .insertMode:
             // Not a template image, so Safari can keep its color.
             setToolbarIcon(NSImage(named: "ToolbarItemIconInsert"), from: page)

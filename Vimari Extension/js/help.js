@@ -21,6 +21,8 @@ const helpColumns = [
         ['Links and page', {
             hintToggle: 'Open link',
             newTabHintToggle: 'Open link in new tab',
+            copyLinkUrl: 'Copy link URL',
+            copyUrl: 'Copy page URL',
             goToFirstInput: 'Focus first input',
             reload: 'Reload',
         }],
