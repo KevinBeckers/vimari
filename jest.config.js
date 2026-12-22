@@ -4,6 +4,7 @@ module.exports = {
     "./Vimari Extension/json/defaultSettings.json",
     "./Vimari Extension/js/lib/mousetrap.js",
     "./Vimari Extension/js/injected.js",
-    "./Vimari Extension/js/link-hints.js"
+    "./Vimari Extension/js/link-hints.js",
+    "./Vimari Extension/js/help.js"
   ]
 };

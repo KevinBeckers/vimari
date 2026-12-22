@@ -99,6 +99,9 @@ page as if you were in insert mode.
 action. This is done by specifying an array of bindings in the 
 configuration file, like so: `"goToPageTop": ["g g", "shift+k"]`.
 
+**Removing a Binding** - Bind an action to an empty string to turn it off,
+actions missing from the configuration file use their default binding.
+
 
 ### Keyboard Bindings
 
@@ -129,6 +132,7 @@ These bindings are the ones set by default, however you are able to change them 
 `Vimari v2.1+`
 
 #### Vimari Modes
+    ?       Show all keyboard shortcuts
     i       Enter insert mode
     ESC     Enter normal mode
     CTRL+[  Enter normal mode

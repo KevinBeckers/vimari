@@ -232,3 +232,38 @@ describe('excludedUrls', () => {
         visibility.mockRestore();
     });
 });
+
+describe('shortcut help', () => {
+    const defaults = require('../Vimari Extension/json/defaultSettings.json');
+
+    beforeEach(() => {
+        // jsdom has no support for shadow roots, constructed style sheets and dialogs.
+        global.CSSStyleSheet = class { replaceSync() {} };
+        HTMLElement.prototype.attachShadow = function () {
+            const shadowRoot = this.appendChild(document.createElement('div'));
+            Object.defineProperty(this, 'shadowRoot', { value: shadowRoot });
+            return shadowRoot;
+        };
+        HTMLElement.prototype.showModal = jest.fn();
+        HTMLElement.prototype.close = function () { this.dispatchEvent(new Event('close')); };
+    });
+
+    it('lists the configured keys and toggles', () => {
+        window.setSettings({ ...defaults, bindings: { ...defaults.bindings, reload: ['r', 'shift+r'], closeTab: '' } });
+        window.toggleHelp();
+        const text = document.querySelector('.vimariHelp').textContent;
+        expect(text).to.contain('rorshiftRReload');
+        expect(text).not.to.contain('Close tab');
+        window.toggleHelp();
+        expect(document.querySelector('.vimariHelp')).to.be(null);
+    });
+
+    it('describes every action that can be bound', () => {
+        window.setSettings({ ...defaults, bindings: Object.fromEntries(
+            Object.keys(defaults.bindings).map(action => [action, `<${action}>`])) });
+        window.toggleHelp();
+        const text = document.querySelector('.vimariHelp').textContent;
+        Object.keys(defaults.bindings).forEach(action => expect(text).to.contain(`<${action}>`));
+        window.toggleHelp();
+    });
+});

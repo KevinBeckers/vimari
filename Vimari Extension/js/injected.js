@@ -86,7 +86,10 @@ var actionMap = {
 		function() { customScrollBy(0, -document.body.scrollHeight); },
 
 	'goToFirstInput':
-		function() { goToFirstInput(); }
+		function() { goToFirstInput(); },
+
+	'showHelp':
+		function() { toggleHelp(); }
 };
 
 // Inspiration and general algorithm taken from sVim.
@@ -173,7 +176,9 @@ function bindKeyCodesToActions(settings) {
 		for (var actionName in actionMap) {
 			if (actionMap.hasOwnProperty(actionName)) {
 				var keyCode = getKeyCode(actionName);
-				Mousetrap.bind(keyCode, executeAction(actionName), 'keydown');
+				if (keyCode) {
+					Mousetrap.bind(keyCode, executeAction(actionName), 'keydown');
+				}
 			}
 		}
 	}
@@ -252,6 +257,7 @@ function boundKeys() {
             } else if (Array.isArray(s)) {
                 return s.flatMap(splitBinding)
             }
+            return []
         })
 
     // Manually add the modifier, i, esc, and ctr+[.
@@ -309,6 +315,9 @@ function getKeyCode(actionName) {
     }
 
 	var keyCode = settings["bindings"][actionName];
+    if (!keyCode) {
+        return '' // Not bound to a key.
+    }
     const addModifier = s => {
         if (settings.modifier && settings.modifier.length > 0) {
             return `${settings.modifier}+${s}`
@@ -450,4 +459,5 @@ window.isExcludedUrl = isExcludedUrl;
 window.stripProtocolAndWww = stripProtocolAndWww;
 window.isActiveElementEditable = isActiveElementEditable;
 window.setSettings = setSettings;
+window.getKeyCode = getKeyCode;
 window.messageHandler = messageHandler;

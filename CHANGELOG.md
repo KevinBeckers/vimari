@@ -7,6 +7,8 @@ Changelog
 * Fix crash when opening an element without a URL in a new tab, it is now clicked instead
 * Recognise inputs in shadow DOM and all contenteditable elements, so typing no longer triggers bindings
 * Keep the <kbd>i</kbd> that enters insert mode from triggering website shortcuts, such as "new issue" on GitLab
+* Show all keyboard shortcuts with <kbd>?</kbd>
+* Fix all bindings failing when an action is missing from the settings file ([#298](https://github.com/televator-apps/vimari/issues/298)), new actions get their default key
 * Add a toolbar menu to turn Vimari on or off, everywhere or for the current site
 * Show a gray toolbar icon where Vimari is turned off, and show in the menu when `excludedUrls` is the reason
 * Show an orange toolbar icon in insert mode

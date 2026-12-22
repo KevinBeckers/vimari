@@ -172,7 +172,7 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
         do {
             var settings: [String: Any]
             if let userSettings = try? configuration.getUserSettings() {
-                settings = userSettings
+                settings = addingNewBindings(to: userSettings, from: try configuration.getDefaultSettings())
             } else {
                 settings = try configuration.getDefaultSettings()
             }
@@ -183,6 +183,17 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
         }
     }
     
+    /// Settings files of existing users lack the actions added since, add those unless their key is already taken.
+    private func addingNewBindings(to settings: [String: Any], from defaults: [String: Any]) -> [String: Any] {
+        guard let bindings = settings["bindings"] as? [String: Any],
+              let defaultBindings = defaults["bindings"] as? [String: Any] else { return settings }
+        let usedKeys = bindings.values.flatMap { $0 as? [String] ?? [$0 as? String ?? ""] }
+        let newBindings = defaultBindings.filter { !usedKeys.contains($0.value as? String ?? "") }
+        var result = settings
+        result["bindings"] = bindings.merging(newBindings) { user, _ in user }
+        return result
+    }
+
     private func fallbackSettings(page: SFSafariPage) {
         do {
             let settings = try configuration.getUserSettings()
