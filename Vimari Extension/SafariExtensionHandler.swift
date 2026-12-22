@@ -67,9 +67,9 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
             }
             openInNewTab(url: url)
         case .tabForward:
-            changeTab(withDirection: .forward, from: page)
+            changeTab(withDirection: .forward, count: userInfo?["count"] as? Int ?? 1, from: page)
         case .tabBackward:
-            changeTab(withDirection: .backward, from: page)
+            changeTab(withDirection: .backward, count: userInfo?["count"] as? Int ?? 1, from: page)
         case .closeTab:
             closeTab(from: page)
         case .updateSettings:
@@ -135,14 +135,14 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
         }
     }
 
-    private func changeTab(withDirection direction: TabDirection, from page: SFSafariPage, completionHandler: (() -> Void)? = nil ) {
+    private func changeTab(withDirection direction: TabDirection, count: Int, from page: SFSafariPage, completionHandler: (() -> Void)? = nil ) {
         page.getContainingTab() { currentTab in
             // Using .currentWindow instead of .containingWindow, this prevents the window being nil in the case of a pinned tab.
             self.currentWindow(from: page) { window in
                 window?.getAllTabs() { tabs in
                     tabs.forEach { tab in NSLog(tab.description) }
                     if let currentIndex = tabs.firstIndex(of: currentTab) {
-                        let indexStep = direction == TabDirection.forward ? 1 : -1
+                        let indexStep = direction == TabDirection.forward ? count : -count
 
                         // Wrap around the ends with a modulus operator.
                         // % calculates the remainder, not the modulus, so we need a

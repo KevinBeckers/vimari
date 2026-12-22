@@ -28,6 +28,7 @@ var topWindow = (window.top === window),
 	hudDuration = 5000,
     extensionCommunicator = SafariExtensionCommunicator(messageHandler);
 
+// Actions get the count typed before them, such as the 5 of 5j. The others just run once.
 var actionMap = {
 	'hintToggle' : function() {
 		HUD.showForDuration('Open link in current tab', hudDuration);
@@ -38,28 +39,28 @@ var actionMap = {
 		activateLinkHintsMode(true, false); },
 
 	'tabForward':
-        function() { extensionCommunicator.requestTabForward(); },
+        function(count) { extensionCommunicator.requestTabForward(count); },
 
 	'tabBack':
-        function() { extensionCommunicator.requestTabBackward() },
+        function(count) { extensionCommunicator.requestTabBackward(count) },
 
 	'scrollDown':
-		function() { customScrollBy(0, settings.scrollSize); },
+		function(count) { customScrollBy(0, settings.scrollSize * count); },
 
 	'scrollUp':
-		function() { customScrollBy(0, -settings.scrollSize); },
+		function(count) { customScrollBy(0, -settings.scrollSize * count); },
 
 	'scrollLeft':
-		function() { customScrollBy(-settings.scrollSize, 0); },
+		function(count) { customScrollBy(-settings.scrollSize * count, 0); },
 
 	'scrollRight':
-		function() { customScrollBy(settings.scrollSize, 0); },
+		function(count) { customScrollBy(settings.scrollSize * count, 0); },
 
 	'goBack':
-		function() { window.history.back(); },
+		function(count) { window.history.go(-count); },
 
 	'goForward':
-		function() { window.history.forward(); },
+		function(count) { window.history.go(count); },
 
 	'reload':
 		function() { window.location.reload(); },
@@ -74,10 +75,10 @@ var actionMap = {
 		function() { window.open(window.location.href); },
 
 	'scrollDownHalfPage':
-		function() { customScrollBy(0, window.innerHeight / 2); },
+		function(count) { customScrollBy(0, window.innerHeight / 2 * count); },
 
 	'scrollUpHalfPage':
-		function() { customScrollBy(0, window.innerHeight / -2); },
+		function(count) { customScrollBy(0, window.innerHeight / -2 * count); },
 
 	'goToPageBottom':
 		function() { customScrollBy(0, document.body.scrollHeight); },
@@ -102,10 +103,10 @@ var actionMap = {
 		function() { openFindBar(); },
 
 	'findNext':
-		function() { findNext(false); },
+		function(count) { findNext(false, count); },
 
 	'findPrevious':
-		function() { findNext(true); },
+		function(count) { findNext(true, count); },
 
 	'goToPreviousPage':
 		function() { followPageLink(previousPage); },
@@ -244,6 +245,10 @@ function bindKeyCodesToActions(settings) {
 		Mousetrap.bind('esc', enterNormalMode);
 		Mousetrap.bind('ctrl+[', enterNormalMode);
 		Mousetrap.bind('i', enterInsertMode, 'keydown');
+		// Before the actions, so a digit bound to an action keeps working.
+		for (let digit = 0; digit <= 9; digit++) {
+			Mousetrap.bind(addModifier(String(digit)), () => typeCount(digit), 'keydown');
+		}
 		for (var actionName in actionMap) {
 			if (actionMap.hasOwnProperty(actionName)) {
 				var keyCode = getKeyCode(actionName);
@@ -258,6 +263,8 @@ function bindKeyCodesToActions(settings) {
 function enterNormalMode() {
 	// Clear input focus
 	deepActiveElement().blur();
+
+	typedCount = 0;
 
 	// Clear link hints (if any)
 	deactivateLinkHintsMode();
@@ -315,6 +322,26 @@ function reportModeAfterFocus() {
     focusTimer = setTimeout(reportMode, 0);
 }
 
+let typedCount = 0;
+let typedCountAt = 0;
+
+// The digits still reach the website, some use them for their own shortcuts.
+function typeCount(digit) {
+	typedCount = Math.min(currentCount() * 10 + digit, 999);
+	typedCountAt = Date.now();
+}
+
+// A digit typed a while ago was not meant for the next action.
+function currentCount() {
+	return Date.now() - typedCountAt < 2000 ? typedCount : 0;
+}
+
+function takeCount() {
+	const count = currentCount() || 1;
+	typedCount = 0;
+	return count;
+}
+
 function executeAction(actionName) {
 	return function() {
 		// don't do anything if we're not supposed to
@@ -322,7 +349,7 @@ function executeAction(actionName) {
 			return;
 
 		//Call the action function
-		actionMap[actionName]();
+		actionMap[actionName](takeCount());
 
 		// Tell mousetrap to stop propagation
 		return false;
@@ -396,6 +423,10 @@ function isActiveElementEditable() {
 }
  
 
+function addModifier(key) {
+    return settings.modifier ? `${settings.modifier}+${key}` : key
+}
+
 // Adds an optional modifier to the configured key code for the action
 function getKeyCode(actionName) {
     if (settings === undefined) {
@@ -406,14 +437,6 @@ function getKeyCode(actionName) {
     if (!keyCode) {
         return '' // Not bound to a key.
     }
-    const addModifier = s => {
-        if (settings.modifier && settings.modifier.length > 0) {
-            return `${settings.modifier}+${s}`
-        } else {
-            return s
-        }
-    }
-
     if (Array.isArray(keyCode)) {
         return keyCode.map(addModifier)
     } else {

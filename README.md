@@ -23,6 +23,7 @@ on [Vimium](https://github.com/philc/vimium), an extension for Chrome and Firefo
 - <kbd>T</kbd> searches your open tabs and <kbd>O</kbd> opens a URL or search query, by [Bakhtarian](https://github.com/Bakhtarian) ([#307](https://github.com/televator-apps/vimari/pull/307))
 - <kbd>y y</kbd> copies the page URL and <kbd>y f</kbd> a link URL
 - <kbd>[ [</kbd> and <kbd>] ]</kbd> go to the previous and next page of paginated sites
+- A number repeats a shortcut, such as <kbd>5</kbd><kbd>j</kbd>
 - Link hints are as short as possible, instead of all as long as the longest one
 
 **Fixed**
@@ -100,6 +101,9 @@ new tab, with no suggestions.
 ### Keyboard Bindings
 
 These bindings are the ones set by default, however you are able to change them in the settings.
+
+Type a number first to repeat scrolling, going through matches, history or tabs. For example, `5j` scrolls
+down five times and `3w` goes three tabs forward.
 
 #### In-page navigation
     f       Toggle links

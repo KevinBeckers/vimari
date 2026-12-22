@@ -11,6 +11,7 @@ window.safari = safari;
 window.extensionCommunicatorMock = {
   requestSettingsUpdate: function () {},
   requestCopy: jest.fn(),
+  requestTabForward: jest.fn(),
   requestRememberFind: jest.fn(),
   requestTabList: jest.fn(),
   requestActivateTab: jest.fn(),

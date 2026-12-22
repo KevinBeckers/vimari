@@ -12,11 +12,11 @@ var SafariExtensionCommunicator = (function (msgHandler) {
     publicAPI.requestSettingsUpdate = function() {
         sendMessage("updateSettings", { site: window.location.hostname })
     }
-    publicAPI.requestTabForward = function() {
-        sendMessage("tabForward")
+    publicAPI.requestTabForward = function(count) {
+        sendMessage("tabForward", { count: count })
     }
-    publicAPI.requestTabBackward = function() {
-        sendMessage("tabBackward")
+    publicAPI.requestTabBackward = function(count) {
+        sendMessage("tabBackward", { count: count })
     }
     publicAPI.requestCloseTab = function () {
         sendMessage("closeTab")

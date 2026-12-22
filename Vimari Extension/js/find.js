@@ -110,11 +110,14 @@ function lastFindQuery() {
     return findQuery || settings.findQuery;
 }
 
-function findNext(backwards) {
+function findNext(backwards, count = 1) {
     const query = lastFindQuery();
     // Arguments: text, case sensitive, backwards, wrap around.
-    if (query && !window.find(query, false, backwards, true)) {
-        HUD.showForDuration('No matches', hudDuration);
+    for (let i = 0; query && i < count; i++) {
+        if (!window.find(query, false, backwards, true)) {
+            HUD.showForDuration('No matches', hudDuration);
+            return;
+        }
     }
 }
 

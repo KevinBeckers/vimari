@@ -539,3 +539,31 @@ describe('generateHintStrings', () => {
         expect(lengths(generate(100, 'asdfghjkl'))).to.eql({ 2: 78, 3: 22 });
     });
 });
+
+describe('counts', () => {
+    const { requestTabForward } = window.extensionCommunicatorMock;
+    const press = key => {
+        const event = new Event('keydown', { bubbles: true, cancelable: true });
+        Object.assign(event, { which: key.toUpperCase().charCodeAt(0), key, composedPath: () => [document.body] });
+        document.body.dispatchEvent(event);
+        return event;
+    };
+
+    it('repeat the next action only', () => {
+        const now = jest.spyOn(Date, 'now').mockReturnValue(100000);
+        global.linkHintsModeActivated = false;
+        document.activeElement.blur();
+        window.setSettings(require('../Vimari Extension/json/defaultSettings.json'));
+        requestTabForward.mockClear();
+
+        expect(press('1').defaultPrevented).to.be(false);
+        press('2');
+        press('w');
+        press('w');
+        press('3');
+        now.mockReturnValue(103000);
+        press('w');
+        expect(requestTabForward.mock.calls).to.eql([[12], [1], [1]]);
+        now.mockRestore();
+    });
+});
