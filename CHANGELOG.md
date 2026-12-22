@@ -8,6 +8,7 @@ Changelog
 * Recognise inputs in shadow DOM and all contenteditable elements, so typing no longer triggers bindings
 * Keep the <kbd>i</kbd> that enters insert mode from triggering website shortcuts, such as "new issue" on GitLab
 * Add a toolbar menu to turn Vimari on or off, everywhere or for the current site
+* Show a gray toolbar icon where Vimari is turned off, and show in the menu when `excludedUrls` is the reason
 * Show an orange toolbar icon in insert mode
 * Show link hints on small and heavily rounded elements ([#300](https://github.com/televator-apps/vimari/issues/300))
 

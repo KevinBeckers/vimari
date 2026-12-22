@@ -21,8 +21,11 @@ var SafariExtensionCommunicator = (function (msgHandler) {
     publicAPI.requestCloseTab = function () {
         sendMessage("closeTab")
     }
-    publicAPI.reportMode = function (insertMode) {
-        sendMessage(insertMode ? "insertMode" : "normalMode")
+    publicAPI.reportMode = function (mode) {
+        sendMessage(mode)
+    }
+    publicAPI.reportExcluded = function (excluded) {
+        sendMessage("excludedState", { excluded: excluded })
     }
 
     // Return only the public methods.

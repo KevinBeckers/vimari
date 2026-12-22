@@ -8,6 +8,8 @@ enum ActionType: String {
     case updateSettings
     case insertMode
     case normalMode
+    case disabledMode
+    case excludedState
 }
 
 enum InputAction: String {
@@ -70,6 +72,10 @@ class SafariExtensionHandler: SFSafariExtensionHandler {
             setToolbarIcon(NSImage(named: "ToolbarItemIconInsert"), from: page)
         case .normalMode:
             setToolbarIcon(nil, from: page) // nil restores the default icon
+        case .disabledMode:
+            setToolbarIcon(NSImage(named: "ToolbarItemIconDisabled"), from: page)
+        case .excludedState:
+            SafariExtensionViewController.shared.setExcluded(userInfo?["excluded"] as? Bool ?? false)
         case .none:
             NSLog("Received message with unsupported type: \(messageName)")
         }

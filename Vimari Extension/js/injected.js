@@ -14,7 +14,7 @@
  * settings         - stores user settings
  * currentZoomLevel - required for vimium scripts to run correctly
  * linkHintCss      - required from vimium scripts
- * extensionActive  - is the extension currently enabled (should only be true when tab is active)
+ * extensionActive  - is the extension enabled on this page
  * shiftKeyToggle   - is shift key currently toggled
  */
 
@@ -216,8 +216,9 @@ function enterInsertMode() {
 
 // The toolbar icon is shared by all tabs in a window, so only the visible tab may set it.
 function reportMode() {
-    if (document.visibilityState === 'visible') {
-        extensionCommunicator.reportMode(insertMode);
+    // Without settings it is not known yet whether Vimari is enabled here.
+    if (topWindow && settings.bindings && document.visibilityState === 'visible') {
+        extensionCommunicator.reportMode(!extensionActive ? 'disabledMode' : insertMode ? 'insertMode' : 'normalMode');
     }
 }
 
@@ -365,6 +366,8 @@ function messageHandler(event){
         setSettings(event.message);
     } else if (event.name == "settingsChangedEvent" && !inIframe()) {
         extensionCommunicator.requestSettingsUpdate();
+    } else if (event.name == "menuOpenedEvent" && !inIframe()) {
+        extensionCommunicator.reportExcluded(isExcludedUrl(settings.excludedUrls || "", document.URL));
     }
 }
 
@@ -380,17 +383,11 @@ function activateExtension(settings) {
     // Start clean, settings can change while the page is open.
     unbindKeyCodes();
     deactivateLinkHintsMode();
-    if (insertMode) {
-        insertMode = false;
-        reportMode();
-    }
+    insertMode = false;
+    extensionActive = settings.enabled !== false && !isExcludedUrl(settings.excludedUrls, document.URL);
+    reportMode();
 
-    if (settings.enabled === false) {
-        return;
-    }
-
-    if ((typeof settings != "undefined") &&
-        isExcludedUrl(settings.excludedUrls, document.URL)) {
+    if (!extensionActive) {
         return;
     }
 
@@ -443,7 +440,6 @@ function inIframe () {
 
 if(!inIframe()){
     extensionCommunicator.requestSettingsUpdate()
-    reportMode();
     // Switching tabs, and going back to a page Safari kept in memory.
     document.addEventListener("visibilitychange", reportMode);
     window.addEventListener("pageshow", reportMode);
@@ -454,3 +450,4 @@ window.isExcludedUrl = isExcludedUrl;
 window.stripProtocolAndWww = stripProtocolAndWww;
 window.isActiveElementEditable = isActiveElementEditable;
 window.setSettings = setSettings;
+window.messageHandler = messageHandler;

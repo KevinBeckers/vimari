@@ -14,18 +14,28 @@ class SafariExtensionViewController: SFSafariExtensionViewController {
 
     /// Updates the popover for the site in the active tab of the given window.
     func refresh(for window: SFSafariWindow) {
-        DispatchQueue.main.async { self.model.load(site: nil) }
+        DispatchQueue.main.async {
+            self.model.isExcluded = false
+            self.model.load(site: nil)
+        }
         window.getActiveTab { tab in
             tab?.getActivePage { page in
+                // The page itself knows whether it matches excludedUrls, it answers with excludedState.
+                page?.dispatchMessageToScript(withName: "menuOpenedEvent", userInfo: nil)
                 page?.getPropertiesWithCompletionHandler { properties in
                     DispatchQueue.main.async { self.model.load(site: properties?.url?.host) }
                 }
             }
         }
     }
+
+    func setExcluded(_ excluded: Bool) {
+        DispatchQueue.main.async { self.model.isExcluded = excluded }
+    }
 }
 
 class PopoverModel: ObservableObject {
+    @Published var isExcluded = false
     @Published private(set) var isEnabled = true
     @Published private(set) var isSiteEnabled = true
     @Published private(set) var site: String?
@@ -90,6 +100,7 @@ struct PopoverView: View {
 
     private var status: String {
         if !model.isEnabled { return "Off" }
+        if model.isExcluded { return "Off here, excluded in the settings" }
         return model.isSiteEnabled ? "On" : "Off on this site"
     }
 
@@ -108,8 +119,8 @@ struct PopoverView: View {
             Divider()
             row("Enable Vimari", isOn: Binding(get: { model.isEnabled }, set: model.setEnabled))
             row(model.site.map { "Enable on \($0)" } ?? "Enable on this site",
-                isOn: Binding(get: { model.isSiteEnabled }, set: model.setSiteEnabled))
-                .disabled(!model.isEnabled || model.site == nil)
+                isOn: Binding(get: { model.isSiteEnabled && !model.isExcluded }, set: model.setSiteEnabled))
+                .disabled(!model.isEnabled || model.isExcluded || model.site == nil)
             Divider()
             HStack {
                 Button("Edit Settings…", action: model.editSettings)

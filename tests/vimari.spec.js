@@ -189,7 +189,7 @@ describe('insert mode', () => {
         };
         // The key that enters insert mode is kept from the website, the next one is not.
         expect(pressI().defaultPrevented).to.be(true);
-        expect(reportMode.mock.calls.pop()).to.eql([true]);
+        expect(reportMode.mock.calls.pop()).to.eql(['insertMode']);
         expect(pressI().defaultPrevented).to.be(false);
 
         // Disabling leaves insert mode and gives all keys to the website, enabling works without a reload.
@@ -197,7 +197,7 @@ describe('insert mode', () => {
         const siteListener = jest.fn();
         document.body.addEventListener('keydown', siteListener);
         window.setSettings({ ...settings, enabled: false });
-        expect(reportMode.mock.calls.pop()).to.eql([false]);
+        expect(reportMode.mock.calls.pop()).to.eql(['disabledMode']);
         expect(pressI().defaultPrevented).to.be(false);
         expect(siteListener.mock.calls.length).to.be(1);
         window.setSettings({ ...settings, enabled: true });
@@ -206,11 +206,29 @@ describe('insert mode', () => {
 
         reportMode.mockClear();
         document.dispatchEvent(new Event('visibilitychange'));
-        expect(reportMode.mock.calls).to.eql([[true]]);
+        expect(reportMode.mock.calls).to.eql([['insertMode']]);
 
         visibility.mockReturnValue('hidden');
         document.dispatchEvent(new Event('visibilitychange'));
         expect(reportMode.mock.calls.length).to.be(1);
+        visibility.mockRestore();
+    });
+});
+
+describe('excludedUrls', () => {
+    it('disables the page and is reported to the menu', () => {
+        const visibility = jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+        const { reportMode, reportExcluded } = window.extensionCommunicatorMock;
+        const settings = require('../Vimari Extension/json/defaultSettings.json');
+        window.setSettings({ ...settings, excludedUrls: 'localhost' });
+        window.messageHandler({ name: 'menuOpenedEvent' });
+        expect(reportMode.mock.calls.pop()).to.eql(['disabledMode']);
+        expect(reportExcluded.mock.calls.pop()).to.eql([true]);
+
+        window.setSettings(settings);
+        window.messageHandler({ name: 'menuOpenedEvent' });
+        expect(reportMode.mock.calls.pop()).to.eql(['normalMode']);
+        expect(reportExcluded.mock.calls.pop()).to.eql([false]);
         visibility.mockRestore();
     });
 });
